@@ -29,7 +29,7 @@ include_once __DIR__ . '/file-popup.php';
       </button>
     </div>
     <div class="panel-modal-body">
-      <label class="return-comment-label" for="renameTitleInput">New research title</label>
+      <label class="return-comment-label" for="renameTitleInput">Enter new research title:</label>
       <input type="text" id="renameTitleInput" class="return-comment-textarea rename-title-input" maxlength="255">
 
       <div id="renameError" class="error-messages" hidden></div>

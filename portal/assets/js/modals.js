@@ -424,6 +424,37 @@ function formatDateTime(value) {
     });
   };
 
+  // ===== "Read more" on announcement cards: only when the card cuts the text off =====
+  window.initAnnouncementReadMore = function (root) {
+    (root || document)
+      .querySelectorAll(".office-announcement-card")
+      .forEach((card) => {
+        const more = card.querySelector(".office-announcement-more");
+        if (!more) return;
+
+        const texts = card.querySelectorAll(
+          ".office-announcement-title, .office-announcement-snippet",
+        );
+
+        const update = () => {
+          // A card hidden by pagination measures as 0, so wait until it is shown
+          if (!card.offsetParent) return;
+          more.hidden = ![...texts].some(
+            (el) => el.scrollHeight > el.clientHeight + 1,
+          );
+        };
+
+        if (typeof ResizeObserver === "function") {
+          const observer = new ResizeObserver(update);
+          texts.forEach((el) => observer.observe(el));
+        }
+        update();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(update);
+        }
+      });
+  };
+
   // ===== Image zoom =====
   let zoomBackdrop = null;
   let zoomImg = null;

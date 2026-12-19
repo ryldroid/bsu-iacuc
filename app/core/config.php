@@ -23,6 +23,7 @@ if ($isLocal) {
 
 // ===== APP CONSTANTS & PATHS =====
 define('DATE_FORMAT', 'M j, Y');
+define('DATE_FORMAT_SHORT', 'M j');
 define('MONTH_FORMAT', 'M Y');
 define('DATETIME_FORMAT', "M j, Y \xC2\xB7 g:i A");
 define('ANNOUNCEMENT_NEW_DAYS', 7);
@@ -46,6 +47,25 @@ TrustedProxies::$ips = array_filter(array_map(
   'trim',
   explode(',', EnvLoader::get('TRUSTED_PROXIES', ''))
 ));
+
+// ===== SHORT DATE: "today", "Nov 24", or "Nov 24, 2025" when it is not this year =====
+function format_short_date(string|int|null $value): string
+{
+  $timestamp = is_int($value) ? $value : strtotime((string) $value);
+  if (!$timestamp) {
+    return '';
+  }
+  if (date('Y-m-d', $timestamp) === date('Y-m-d')) {
+    return 'today';
+  }
+  return date(date('Y', $timestamp) === date('Y') ? DATE_FORMAT_SHORT : DATE_FORMAT, $timestamp);
+}
+
+function format_short_date_on(string|int|null $value): string
+{
+  $date = format_short_date($value);
+  return $date === 'today' || $date === '' ? $date : 'on ' . $date;
+}
 
 // ===== ASSET HELPERS =====
 define('ASSETS_FS_PATH', dirname(__DIR__, 2) . '/portal/assets');

@@ -99,11 +99,12 @@
 .history-step-button:active,
 .history-timeline-card .action-link:active {
   transform: none;
+  box-shadow: none;
 }
 
 .history-step-button:focus-visible {
   outline: 2px solid var(--focus-ring-color);
-  outline-offset: 4px;
+  outline-offset: -2px;
 }
 
 .history-step-button:disabled {
@@ -136,7 +137,7 @@
 }
 
 .history-step.is-selected .payment-event-icon {
-  box-shadow: 0 0 0 3px var(--card-background), 0 0 0 5px var(--step-tone);
+  box-shadow: 0 0 0 2px var(--card-background), 0 0 0 4px var(--step-tone);
 }
 
 .history-step.is-upcoming {
@@ -153,18 +154,18 @@
 }
 
 .history-step-label {
-  font-size: .78rem;
+  font-size: var(--modal-text-small);
   font-weight: 700;
   white-space: nowrap;
 }
 
 .history-step-date {
-  font-size: .65rem;
+  font-size: var(--modal-text-label);
   color: var(--muted-text);
 }
 
 .history-step-current {
-  font-size: .6rem;
+  font-size: var(--modal-text-label);
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -212,6 +213,10 @@
   padding-top: 6px;
 }
 
+.history-event-aside span {
+  font-size: .85em;
+}
+
 .history-event .payment-event-title,
 .history-event-aside span:first-child {
   line-height: 20px;
@@ -226,19 +231,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0;
-  font-size: .62rem;
+  gap: 2px;
+  font-size: var(--modal-text-label);
   color: var(--muted-text);
   white-space: nowrap;
 }
 
 .history-event-aside span:nth-child(2) {
-  line-height: 1;
-  margin-top: -3px;
+  line-height: 1.3;
 }
 
 .history-event-aside .action-link {
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 1em;
   font-weight: 700;
 }
@@ -260,12 +264,12 @@
 
   .history-step-label {
     white-space: normal;
-    font-size: .7rem;
+    font-size: var(--modal-text-small);
     line-height: 1.2;
   }
 
   .history-step-date {
-    font-size: .6rem;
+    font-size: var(--modal-text-label);
   }
 
   .history-step .payment-event-icon {

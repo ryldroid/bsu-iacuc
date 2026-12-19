@@ -13,7 +13,9 @@
 }
 
 :root {
-    --sidebar-width: 64px;
+    --sidebar-width-collapsed: 56px;
+    --sidebar-width: var(--sidebar-width-collapsed);
+    --sidebar-icon-size: 24px;
 }
 
 /* ===== Sidebar container ===== */
@@ -87,8 +89,8 @@ aside :is(a, button) {
 
     display: block;
     flex: 1;
-    margin: 10px 8px;
-    padding: 12px 8px;
+    margin: 6px 8px;
+    padding: 10px 8px;
     border-radius: var(--btn-radius);
     box-sizing: border-box;
 
@@ -96,6 +98,8 @@ aside :is(a, button) {
 }
 
 aside svg {
+    width: var(--sidebar-icon-size);
+    height: var(--sidebar-icon-size);
     transition: all .15s ease;
 }
 
@@ -159,7 +163,7 @@ aside svg {
 aside :is(a, button):is(:hover, :focus-visible),
 aside a.active-link {
     margin: 0;
-    padding: 22px 16px;
+    padding: 16px;
     border-radius: 0;
 }
 
@@ -179,20 +183,20 @@ aside a.active-link svg {
 
 /* ===== Expanded sidebar (saved preference) ===== */
 html[data-sidebar="expanded"] {
-    --sidebar-width: 220px;
+    --sidebar-width: 200px;
 }
 
 html[data-sidebar="expanded"] aside li>div {
     position: absolute;
     top: 50%;
-    left: 64px;
+    left: var(--sidebar-width-collapsed);
     transform: translateY(-50%);
     margin: 0;
     padding: 0;
     border-radius: 0;
     background-color: transparent;
     color: var(--nav-icons);
-    font-size: 1.05em;
+    font-size: .9rem;
     font-weight: inherit;
     line-height: inherit;
     opacity: 1;

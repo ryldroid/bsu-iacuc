@@ -23,7 +23,7 @@ $sortDefaultKey = explode('_', $sortDefault)[0];
     </p>
 
     <div class="sort-wrapper">
-        <select id="<?= $sortSelectId ?>" class="dashboard-sort-select dashboard-select-trigger" <?= !empty($sortTarget) ? 'data-sort-target="' . $sortTarget . '"' : '' ?> aria-label="Sort protocols">
+        <select id="<?= $sortSelectId ?>" class="dashboard-sort-select dashboard-select-trigger" <?= !empty($sortTarget) ? 'data-sort-target="' . $sortTarget . '"' : '' ?> aria-label="Sort protocols" title="Sort protocols">
             <?php foreach ($sortChoices as $sortKey => [$sortLabel]): ?>
                 <?php foreach (['asc' => '↑', 'desc' => '↓'] as $sortDir => $sortArrow): ?>
                     <option value="<?= $sortKey ?>_<?= $sortDir ?>" <?= $sortDefault === $sortKey . '_' . $sortDir ? 'selected' : '' ?>><?= $sortLabel ?> <?= $sortArrow ?></option>
@@ -31,7 +31,7 @@ $sortDefaultKey = explode('_', $sortDefault)[0];
             <?php endforeach; ?>
         </select>
 
-        <button type="button" class="mobile-sort-trigger dashboard-select-trigger mobile-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
+        <button type="button" class="mobile-sort-trigger dashboard-select-trigger mobile-dropdown-trigger" aria-haspopup="true" aria-expanded="false" title="Sort protocols">
             <span id="mobileSortLabel"></span>
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <use href="#chev-down-icon" />

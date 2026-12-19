@@ -821,6 +821,15 @@ class Schema
         $certText->bind_param('ss', $legacyStep, $legacyStep);
         $certText->execute();
 
+        $outcomeText = $c->prepare(
+            "UPDATE `notifications` SET message = REPLACE(message, ?, ?)
+             WHERE type = 'protocol_status_approved' AND message LIKE CONCAT('%', ?, '%')"
+        );
+        $legacyOutcome = 'press "Report as Completed" or "Report as Cancelled" on this protocol in ';
+        $newOutcome    = 'choose "Report as Completed" or "Report as Cancelled" from the three dots menu of this protocol in ';
+        $outcomeText->bind_param('sss', $legacyOutcome, $newOutcome, $legacyOutcome);
+        $outcomeText->execute();
+
         $c->query(
             "UPDATE `notifications` SET link = 'submissions?open=cert'
              WHERE type = 'cert_rejected' AND link = 'submissions'"

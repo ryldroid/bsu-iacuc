@@ -37,7 +37,7 @@
 
   width: var(--panel-width);
   max-width: 92vw;
-  font-size: 1rem;
+  font-size: var(--panel-font-size);
 
   background-color: var(--card-background);
   color: var(--primary-text);
@@ -96,10 +96,10 @@
 .notif-item {
   display: flex;
   align-items: flex-start;
-  gap: 1.25em;
+  gap: 1em;
   font-family: var(--font-body);
 
-  padding: .8em var(--panel-pad-x);
+  padding: .75em var(--panel-pad-x);
   text-decoration: none;
   color: inherit;
   border-bottom: 1px solid var(--divider-color-subtle);
@@ -131,14 +131,14 @@
   align-items: center;
   justify-content: center;
 
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
 }
 
 .notif-item-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 /* ===== Item icons ===== */
@@ -175,7 +175,7 @@
 .notif-item-body {
   flex: 1;
   min-width: 0;
-  padding-right: 1.5em;
+  padding-right: .25em;
 }
 
 .notif-item-title {
@@ -217,7 +217,7 @@
   display: flex;
   position: relative;
   margin-top: 0;
-  padding: .5em;
+  padding: .4em;
 
   background: none;
   box-shadow: none;
@@ -232,8 +232,8 @@
 }
 
 .notif-item-toggle-read svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
 .notif-item-dot {
@@ -261,7 +261,7 @@
   display: flex;
   justify-content: center;
 
-  padding: 1.25em 2.25em;
+  padding: .9em var(--panel-pad-x);
   border-top: 1px solid var(--divider-color);
 }
 
@@ -318,6 +318,7 @@
 }
 
 .notif-page-list {
+  font-size: .9rem;
   background-color: var(--card-background);
   border: 1px solid var(--divider-color);
   border-radius: var(--radius);
@@ -325,12 +326,12 @@
 }
 
 .notif-page-list .notif-item {
-  padding: 2em 2.5em;
+  padding: 1.25em 1.5em;
 }
 
 .notif-group-heading {
   margin: 0;
-  padding: 1em 2.5em;
+  padding: .8em 1.5em;
   border-bottom: 1px solid var(--divider-color-subtle);
 
   font-family: var(--font-body);

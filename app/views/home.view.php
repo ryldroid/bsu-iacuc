@@ -138,7 +138,6 @@ include "includes/scroll-top.php";
                                 $annImgUrl = $hasImage ? ROOT . '/assets/uploads/announcements/' . rawurlencode($post['image_path']) : '';
                                 $hasTitle = $annTitle !== '';
                                 $hasBody = $annBody !== '';
-                                $isPhotoOnly = $hasImage && !$hasTitle && !$hasBody;
 
                                 if ($hasTitle) {
                                     $annHeading = $annTitle;
@@ -156,43 +155,28 @@ include "includes/scroll-top.php";
                                 $annDateIso = $annTimestamp ? date('c', $annTimestamp) : '';
                                 $isNew = $annTimestamp && $annTimestamp >= strtotime('-' . ANNOUNCEMENT_NEW_DAYS . ' days');
                             ?>
-                                <?php if ($isPhotoOnly): ?>
-                                    <button type="button"
-                                        class="home-announcement-cont home-announcement-cont--photo<?= $isNew ? ' is-new' : '' ?>"
-                                        data-ann-modal="annModalTpl-<?= (int) $post['id'] ?>"
-                                        aria-haspopup="dialog">
-                                        <span class="home-announcement-photo">
-                                            <img src="<?= $annImgUrl ?>" alt="<?= htmlspecialchars($annHeading, ENT_QUOTES) ?>">
-                                            <time datetime="<?= htmlspecialchars($annDateIso, ENT_QUOTES) ?>"><?= htmlspecialchars($annDateDisplay, ENT_QUOTES) ?></time>
-                                            <?php if ($isNew): ?><span class="new-badge">New</span><?php endif; ?>
-                                        </span>
-                                    </button>
-                                <?php else: ?>
-                                    <button type="button"
-                                        class="home-announcement-cont<?= $isUntitled ? ' is-untitled' : '' ?><?= $isNew ? ' is-new' : '' ?>"
-                                        data-ann-modal="annModalTpl-<?= (int) $post['id'] ?>"
-                                        aria-haspopup="dialog">
-                                        <span class="home-announcement-thumb<?= $hasImage ? '' : ' is-placeholder' ?>">
-                                            <?php if ($hasImage): ?>
-                                                <img src="<?= $annImgUrl ?>" alt="">
-                                            <?php else: ?>
-                                                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                                    <use href="#announcement-icon" />
-                                                </svg>
-                                            <?php endif; ?>
-                                        </span>
-                                        <?php if ($isNew): ?><span class="new-badge">New</span><?php endif; ?>
-                                        <span class="home-announcement-text">
-                                            <span class="home-announcement-top-row">
-                                                <span class="home-announcement-teaser-title"><?= htmlspecialchars($annHeading, ENT_QUOTES) ?></span>
-                                                <time datetime="<?= htmlspecialchars($annDateIso, ENT_QUOTES) ?>"><?= htmlspecialchars($annDateDisplay, ENT_QUOTES) ?></time>
-                                            </span>
-                                            <?php if ($annSnippet !== ''): ?>
-                                                <span class="home-announcement-snippet<?= $hasTitle ? '' : ' home-announcement-snippet--primary' ?>"><?= htmlspecialchars($annSnippet, ENT_QUOTES) ?></span>
-                                            <?php endif; ?>
-                                        </span>
-                                    </button>
-                                <?php endif; ?>
+                                <button type="button"
+                                    class="home-announcement-cont<?= $isUntitled ? ' is-untitled' : '' ?><?= $isNew ? ' is-new' : '' ?>"
+                                    data-ann-modal="annModalTpl-<?= (int) $post['id'] ?>"
+                                    aria-haspopup="dialog">
+                                    <span class="home-announcement-thumb<?= $hasImage ? '' : ' is-placeholder' ?>"<?= $hasImage ? ' style="--thumb-image: url(\'' . $annImgUrl . '\')"' : '' ?>>
+                                        <?php if ($hasImage): ?>
+                                            <img src="<?= $annImgUrl ?>" alt="">
+                                        <?php else: ?>
+                                            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                <use href="#announcement-icon" />
+                                            </svg>
+                                        <?php endif; ?>
+                                    </span>
+                                    <?php if ($isNew): ?><span class="new-badge">New</span><?php endif; ?>
+                                    <span class="home-announcement-text">
+                                        <span class="home-announcement-teaser-title"><?= htmlspecialchars($annHeading, ENT_QUOTES) ?></span>
+                                        <?php if ($annSnippet !== ''): ?>
+                                            <span class="home-announcement-snippet<?= $hasTitle ? '' : ' home-announcement-snippet--primary' ?>"><?= htmlspecialchars($annSnippet, ENT_QUOTES) ?></span>
+                                        <?php endif; ?>
+                                        <time datetime="<?= htmlspecialchars($annDateIso, ENT_QUOTES) ?>"><?= htmlspecialchars($annDateDisplay, ENT_QUOTES) ?></time>
+                                    </span>
+                                </button>
 
                                 <!-- ===== Announcement modal templates ===== -->
                                 <template id="annModalTpl-<?= (int) $post['id'] ?>">

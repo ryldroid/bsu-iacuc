@@ -283,11 +283,13 @@ class UserModel extends Model
 
   // ===== SAVED VIEW (sort and status filter, kept on the account so every device matches) =====
   private const SORT_PATTERN = '/^(updated|submitted|title|status)_(asc|desc)$/';
+  private const STATUS_PATTERN = '/^(to-review|returned-for-revision|reviewed|endorsed|approved)?$/';
 
   private const VIEW_PREFERENCES = [
-    'protocolsSort' => self::SORT_PATTERN,
-    'inboxSort'     => self::SORT_PATTERN,
-    'inboxStatus'   => '/^(to-review|returned-for-revision|reviewed|endorsed|approved)?$/',
+    'protocolsSort'   => self::SORT_PATTERN,
+    'inboxSort'       => self::SORT_PATTERN,
+    'inboxStatus'     => self::STATUS_PATTERN,
+    'protocolsStatus' => self::STATUS_PATTERN,
   ];
 
   public function saveViewPreference(int $id, string $key, string $value): bool

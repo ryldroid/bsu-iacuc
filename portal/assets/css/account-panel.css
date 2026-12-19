@@ -22,9 +22,9 @@
 .account-panel-body {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1rem;
   flex: 1 1 auto;
-  padding: 1.1rem var(--panel-pad-x) 1.4rem;
+  padding: 1rem var(--panel-pad-x) 1.2rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -54,8 +54,8 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
+  width: 2.6rem;
+  height: 2.6rem;
   border-radius: 50%;
   background-color: var(--brand-color);
   color: var(--text-on-brand);
@@ -72,8 +72,8 @@
 .account-card {
   display: flex;
   flex-direction: column;
-  gap: .75rem;
-  padding: 1rem 1.1rem;
+  gap: .6rem;
+  padding: .85rem 1rem;
   border: 1px solid var(--divider-color);
   border-radius: var(--btn-radius);
   background-color: var(--divider-color-subtle);
@@ -93,7 +93,7 @@
   border-radius: var(--btn-radius);
   background-color: var(--card-background);
   color: var(--primary-text);
-  font-size: .85em;
+  font-size: .95em;
   white-space: nowrap;
 }
 
@@ -106,7 +106,7 @@
 .account-form {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1rem;
 }
 
 #account-drawer .account-form h2 {
@@ -120,7 +120,7 @@
 .account-field-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 1.1rem;
+  gap: 1rem;
 }
 
 #account-drawer .input-group {
@@ -129,9 +129,9 @@
 }
 
 #account-drawer .input-group :is(input, select) {
-  padding: 14px 12px;
+  padding: 10px 12px;
   font-family: inherit;
-  font-size: .95em;
+  font-size: 1em;
 }
 
 #account-drawer .input-group .password-field-wrap input {
@@ -140,7 +140,7 @@
 
 #account-drawer .input-group label {
   left: 12px;
-  font-size: .95em;
+  font-size: 1em;
 }
 
 #account-drawer .input-group:is(:has(input:focus), :has(input:not(:placeholder-shown)), :has(select), :has(.phone-field-wrap)) label {
@@ -148,8 +148,8 @@
 }
 
 #account-drawer .phone-prefix {
-  padding: 14px 12px;
-  font-size: .95em;
+  padding: 10px 12px;
+  font-size: 1em;
 }
 
 #account-drawer .password-toggle-btn {

@@ -549,6 +549,7 @@ class ProtocolModel extends Model
                     p.paid_at,
                     p.paid_by,
                     p.hard_copy_released_at,
+                    (SELECT CONCAT(rb.first_name, ' ', rb.last_name) FROM `users` rb WHERE rb.id = p.hard_copy_released_by) AS hard_copy_released_by_name,
                     p.submitter_first_name AS first_name,
                     p.submitter_last_name AS last_name,
                     p.submitter_school AS school,

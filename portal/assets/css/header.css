@@ -1,9 +1,10 @@
 /* ===== Shared look for the header panels (notifications, account) ===== */
 :root {
-    --panel-width: 500px;
-    --panel-pad-x: 1.8rem;
+    --panel-width: 440px;
+    --panel-pad-x: 1.5rem;
     --panel-header-pad-y: 1.2rem;
-    --panel-header-size: .95rem;
+    --panel-header-size: .9rem;
+    --panel-font-size: .85rem;
 }
 
 /* ===== Header bar ===== */
@@ -162,7 +163,7 @@ header nav a:hover::after {
     max-width: 92vw;
     max-height: min(760px, calc(100dvh - 76px));
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: var(--panel-font-size);
 
     background-color: var(--card-background);
     color: var(--primary-text);

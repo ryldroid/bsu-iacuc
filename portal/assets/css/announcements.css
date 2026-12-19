@@ -246,6 +246,10 @@ h2 {
   color: var(--brand-text);
 }
 
+.office-announcement-more[hidden] {
+  display: none;
+}
+
 .office-announcement-more svg {
   fill: none;
   stroke: currentColor;

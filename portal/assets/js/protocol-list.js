@@ -6,6 +6,10 @@
 
   if (wrapper && legendBtn && legendPanel) {
     const fitLegendPanel = () => {
+      if (window.matchMedia("(max-width: 600px)").matches) {
+        legendPanel.style.maxHeight = "";
+        return;
+      }
       const top = legendPanel.getBoundingClientRect().top;
       legendPanel.style.maxHeight =
         Math.max(200, window.innerHeight - top - 16) + "px";
@@ -27,6 +31,11 @@
     legendBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       setLegendOpen(!legendPanel.classList.contains("open"));
+    });
+
+    legendPanel.querySelector("[data-legend-close]")?.addEventListener("click", () => {
+      setLegendOpen(false);
+      legendBtn.focus();
     });
 
     document.addEventListener("click", (e) => {

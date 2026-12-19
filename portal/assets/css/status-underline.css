@@ -10,7 +10,7 @@
 .status-underline {
   position: absolute;
   left: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   width: var(--underline-width, 0);
   transform: translateX(var(--underline-left, 0));
@@ -26,11 +26,5 @@
 @media (prefers-reduced-motion: reduce) {
   .status-underline {
     transition: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .status-underline {
-    bottom: 0;
   }
 }

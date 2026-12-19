@@ -10,12 +10,12 @@ const CLEARANCE_VIEW_URL = ROOT_URL + "/apply/clearance/";
 // ===== DOM refs =====
 const protocolsList = document.getElementById("protocolsList");
 const noResultsMsg = document.getElementById("noResultsMsg");
-const archivedLink = document.getElementById("archivedLink");
-const archiveList = document.getElementById("archiveList");
-const archiveCategoryBar = document.getElementById("archiveCategories");
-const archiveDesc = document.getElementById("archiveDesc");
-const archiveEmpty = document.getElementById("archiveEmpty");
-const archiveEmptyText = document.getElementById("archiveEmptyText");
+const noResultsText = document.getElementById("noResultsText");
+const archiveFilter = document.getElementById("archiveFilter");
+const archiveColumns = document.getElementById("archiveColumns");
+const archiveTrigger = document.getElementById("archiveCategoryTrigger");
+const archivePanel = document.getElementById("archiveCategoryOptions");
+const archiveTriggerLabel = document.getElementById("archiveCategoryLabel");
 const rowsPerPageSel = document.getElementById("rowsPerPageSelect");
 const bulkActionsBar = document.getElementById("bulkActionsBar");
 const paymentFilterWrapper = document.getElementById("paymentFilterWrapper");
@@ -42,13 +42,12 @@ const allRows = protocolsList
 const ALL_ARCHIVE = "all";
 const DEFAULT_ROWS = 10;
 
-let archiveCategory =
-  archiveCategoryBar?.querySelector(".archive-category.active")?.dataset
-    .archiveCategory ?? "";
+let archiveCategory = ALL_ARCHIVE;
+const startParams = new URLSearchParams(window.location.search);
 const requestedStatus =
-  new URLSearchParams(window.location.search).get("status") ??
-  VIEW_PREFERENCES.inboxStatus ??
-  "";
+  startParams.get("archive") === "1"
+    ? "archived"
+    : (startParams.get("status") ?? VIEW_PREFERENCES.inboxStatus ?? "");
 let statusFilter = statusFilters?.querySelector(
   `[data-status="${CSS.escape(requestedStatus)}"]`,
 )
@@ -87,12 +86,13 @@ function saveView() {
     "rows",
     pager.rows !== DEFAULT_ROWS ? pager.rows : "",
   );
+  setUrlParam(url.searchParams, "archive", "");
   setUrlParam(url.searchParams, "status", statusFilter);
   setUrlParam(url.searchParams, "payment", paymentFilterSelect?.value);
   setUrlParam(
     url.searchParams,
     "category",
-    archiveWindow.active && archiveCategory !== ALL_ARCHIVE
+    statusFilter === "archived" && archiveCategory !== ALL_ARCHIVE
       ? archiveCategory
       : "",
   );
@@ -243,66 +243,61 @@ bulkEndorseBtn?.addEventListener("click", () => {
   openEndorsementModal(protocolIds, skippedCount);
 });
 
-// ===== Archive: a window of its own, kept out of the main list =====
-const archiveRows = archiveList
-  ? [...archiveList.querySelectorAll(".protocol")]
-  : [];
-
-const archiveWindow = createArchiveWindow({
-  button: archivedLink,
-  backdrop: document.getElementById("archiveBackdrop"),
-  onChange: () => saveView(),
-});
-
-// ===== Archive categories =====
-function renderArchive() {
-  const inCategory = (row) =>
-    archiveCategory === ALL_ARCHIVE ||
-    row.dataset.archiveCategory === archiveCategory;
-
-  archiveRows.forEach((row) =>
-    row.classList.toggle("protocol-row-hidden", !inCategory(row)),
-  );
-  archiveEmpty?.classList.toggle("is-visible", !archiveRows.some(inCategory));
-  if (archiveEmptyText)
-    archiveEmptyText.textContent =
-      archiveCategory === ALL_ARCHIVE
-        ? "No archived protocols."
-        : "No protocols in this category.";
-}
-
+// ===== Archive categories (shown on the Archive tab) =====
 function setArchiveCategory(category) {
-  const chips = [
-    ...(archiveCategoryBar?.querySelectorAll(".archive-category") ?? []),
-  ];
-  const chosen = chips.find(
-    (chip) => chip.dataset.archiveCategory === category,
+  const chosen = archivePanel?.querySelector(
+    `[data-category="${CSS.escape(category ?? "")}"]`,
   );
   if (!chosen) return;
 
   archiveCategory = category;
-  chips.forEach((chip) => {
-    chip.classList.toggle("active", chip === chosen);
-    chip.setAttribute("aria-pressed", chip === chosen);
+  archivePanel.querySelectorAll(".status-card").forEach((option) => {
+    option.classList.toggle("active", option === chosen);
+    option.setAttribute("aria-pressed", option === chosen);
   });
-  if (archiveDesc) archiveDesc.textContent = chosen.dataset.desc;
+  archiveTriggerLabel.textContent = chosen.dataset.label;
 }
 
-archiveCategoryBar?.addEventListener("click", (e) => {
-  const chip = e.target.closest(".archive-category");
-  if (!chip) return;
-  setArchiveCategory(chip.dataset.archiveCategory);
-  renderArchive();
-  saveView();
+function closeArchivePanel() {
+  archivePanel?.classList.remove("active");
+  archiveTrigger?.classList.remove("open");
+  archiveTrigger?.setAttribute("aria-expanded", "false");
+}
+
+archiveTrigger?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const isOpen = archivePanel.classList.toggle("active");
+  archiveTrigger.classList.toggle("open", isOpen);
+  archiveTrigger.setAttribute("aria-expanded", isOpen);
+  if (isOpen) {
+    positionEdgeAwareDropdown(archivePanel.closest(".sort-wrapper"), archivePanel);
+  }
 });
 
-setArchiveCategory(new URLSearchParams(window.location.search).get("category"));
-renderArchive();
+archivePanel?.querySelectorAll(".status-card").forEach((option) => {
+  option.addEventListener("click", () => {
+    setArchiveCategory(option.dataset.category);
+    closeArchivePanel();
+    pager.page = 1;
+    renderTable();
+  });
+});
+
+document.addEventListener("click", (e) => {
+  if (!archiveFilter?.contains(e.target)) closeArchivePanel();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeArchivePanel();
+});
+
+setArchiveCategory(ALL_ARCHIVE);
+setArchiveCategory(startParams.get("category"));
 
 // ===== Status filter =====
 function setStatusFilter(status) {
   statusFilter = status;
-  saveViewPreference("inboxStatus", status);
+  saveViewPreference("inboxStatus", status === "archived" ? "" : status);
   statusFilters.querySelectorAll(".status-card").forEach((tab) => {
     const active = tab.dataset.status === status;
     tab.classList.toggle("active", active);
@@ -342,15 +337,20 @@ updateBulkActionsBarVisibility();
 
 // ===== Main render =====
 function renderTable() {
-  let tabTotal = 0;
+  if (archiveFilter) archiveFilter.hidden = statusFilter !== "archived";
+
   const visibleRows = allRows.filter((row) => {
     const slug = row.dataset.filterSlug;
     const title =
       row.querySelector(".research-title")?.textContent.toLowerCase() ?? "";
     const researcher = row.dataset.researcher ?? "";
 
-    const matchesFilter = !statusFilter || slug === statusFilter;
-    if (matchesFilter) tabTotal++;
+    const matchesFilter = statusFilter
+      ? slug === statusFilter &&
+        (statusFilter !== "archived" ||
+          archiveCategory === ALL_ARCHIVE ||
+          row.dataset.archiveCategory === archiveCategory)
+      : slug !== "archived";
 
     const matchesSearch =
       !inboxSearch.query ||
@@ -368,6 +368,7 @@ function renderTable() {
   allRows.forEach((row) => row.classList.add("protocol-row-hidden"));
 
   const totalRows = visibleRows.length;
+  if (archiveColumns) archiveColumns.hidden = statusFilter !== "archived" || totalRows === 0;
   const pageRows = pager.paginate(visibleRows);
   saveView();
   if (paymentClearBtn) paymentClearBtn.hidden = !paymentFilterSelect.value;
@@ -385,13 +386,11 @@ function renderTable() {
 
   if (noResultsMsg) {
     noResultsMsg.style.display = totalRows === 0 ? "flex" : "none";
+    noResultsText.textContent =
+      statusFilter === "archived" && !inboxSearch.query
+        ? "No archived protocols."
+        : "No protocols match your search.";
   }
-
-  inboxSearch.setSummary(
-    inboxSearch.query
-      ? `Showing ${totalRows} of ${tabTotal} protocol${tabTotal === 1 ? "" : "s"}`
-      : "",
-  );
 }
 
 // ===== Restore saved sort =====

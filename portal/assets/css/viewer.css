@@ -272,7 +272,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.45rem 1.2rem;
+  padding: 0.3rem 1.2rem;
   background: var(--page-background);
   border-bottom: 1px solid var(--divider-color);
   flex-shrink: 0;
@@ -292,14 +292,16 @@
 .zoom-controls {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.3rem;
   margin-left: auto;
 }
 
 .zoom-controls .tool-btn {
   justify-content: center;
-  min-width: 2.2rem;
-  font-size: 1rem;
+  min-width: 1.8rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.78rem;
+  box-shadow: none;
 }
 
 .tool-btn:disabled {
@@ -317,9 +319,9 @@
 }
 
 .zoom-level {
-  min-width: 3.2rem;
+  min-width: 2.6rem;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   color: var(--secondary-text);
 }
 
@@ -917,9 +919,9 @@
   }
 
   .zoom-controls .tool-btn {
-    min-height: 30px;
-    min-width: 34px;
-    font-size: 0.85rem;
+    min-height: 26px;
+    min-width: 30px;
+    font-size: 0.78rem;
   }
 
   .viewer-layout {

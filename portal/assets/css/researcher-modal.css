@@ -61,7 +61,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  font-size: .82rem;
+  font-size: var(--modal-text-body);
 }
 
 .researcher-detail-label {
@@ -89,7 +89,7 @@
   align-items: start;
   gap: 4px 12px;
   padding: 10px 0;
-  font-size: 0.82rem;
+  font-size: var(--modal-text-body);
   line-height: 1.5;
 }
 
@@ -152,7 +152,7 @@
 
 .researcher-section-title {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--modal-text-small);
   font-weight: 700;
   color: var(--secondary-text);
 }
@@ -161,7 +161,7 @@
   margin: 0;
   padding: 14px;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: var(--modal-text-small);
   color: var(--muted-text);
   background: var(--divider-color-subtle);
   border-radius: var(--btn-radius);
@@ -220,7 +220,7 @@
 
 .researcher-cert-note {
   margin: .5rem 0 0;
-  font-size: .72rem;
+  font-size: var(--modal-text-label);
   color: var(--muted-text);
 }
 

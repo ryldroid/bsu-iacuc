@@ -83,7 +83,10 @@
       btn.className = "pagination-btn" + (active ? " active" : "");
       btn.innerHTML = label;
       btn.disabled = disabled;
-      if (ariaLabel) btn.setAttribute("aria-label", ariaLabel);
+      if (ariaLabel) {
+        btn.setAttribute("aria-label", ariaLabel);
+        btn.title = ariaLabel;
+      }
       btn.addEventListener("click", () => goTo(page));
       return btn;
     }
@@ -107,7 +110,10 @@
           buttons.appendChild(gap);
         }
         buttons.appendChild(
-          makeButton(page, page, { active: page === pager.page }),
+          makeButton(page, page, {
+            active: page === pager.page,
+            ariaLabel: "Page " + page,
+          }),
         );
         previous = page;
       });

@@ -16,6 +16,17 @@ body {
     margin: 0 auto;
 }
 
+/* Banner text and the back button line up with the 720px form column */
+@media (min-width: 768px) {
+    main:has(> .portal) {
+        --content-width: 720px;
+    }
+
+    main>.btn-back {
+        margin-left: max(0px, (100% - var(--content-width)) / 2);
+    }
+}
+
 #page-content .part-1-2-hr {
     border: none;
     height: 2px;

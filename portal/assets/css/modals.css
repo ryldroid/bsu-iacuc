@@ -1,3 +1,11 @@
+/* ===== Modal text scale: every modal sizes its text from these four steps ===== */
+:root {
+    --modal-text-title: 1rem;
+    --modal-text-body: .85rem;
+    --modal-text-small: .78rem;
+    --modal-text-label: .72rem;
+}
+
 /* ===== Generic modal (backdrop + card):  shared by account, submissions, personnel pages ===== */
 .modal-backdrop {
     display: none;
@@ -65,7 +73,7 @@
 }
 
 .panel-modal-intro {
-    font-size: 0.88em;
+    font-size: var(--modal-text-body);
     color: var(--muted-text);
     margin: 0;
     line-height: 1.5;
@@ -231,7 +239,7 @@
 }
 
 .modal-label {
-    font-size: 0.68rem;
+    font-size: var(--modal-text-label);
     font-weight: 700;
     letter-spacing: .02em;
     color: var(--muted-text);
@@ -239,7 +247,7 @@
 }
 
 .modal-title {
-    font-size: 0.9rem;
+    font-size: var(--modal-text-title);
     font-weight: 600;
     color: var(--primary-text);
     line-height: 1.4;
@@ -589,7 +597,7 @@ img[data-zoom-src] {
 
 /* ===== Modal notice/subtitle text (Verify Payment, Upload Clearance, etc.) ===== */
 .modal-notice {
-    font-size: 0.9rem;
+    font-size: var(--modal-text-body);
     line-height: 1.5;
     color: var(--secondary-text);
     margin-top: 8px;
@@ -618,13 +626,13 @@ img[data-zoom-src] {
 }
 
 .modal-file-title {
-    font-size: .85rem;
+    font-size: var(--modal-text-body);
     font-weight: 700;
     color: var(--primary-text);
 }
 
 .modal-file-subtitle {
-    font-size: .8rem;
+    font-size: var(--modal-text-small);
     color: var(--secondary-text);
     overflow-wrap: break-word;
     word-break: break-word;
@@ -645,7 +653,7 @@ img[data-zoom-src] {
     color: var(--brand-text);
     padding: 8px 18px;
     border-radius: 8px;
-    font-size: .8rem;
+    font-size: var(--modal-text-small);
     font-weight: 600;
     cursor: pointer;
     margin: 0;
@@ -697,7 +705,7 @@ img[data-zoom-src] {
 .modal-file-preview-name {
     display: block;
     margin-top: 4px;
-    font-size: .68rem;
+    font-size: var(--modal-text-label);
     color: var(--secondary-text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -797,7 +805,7 @@ img[data-zoom-src] {
 .confirm-modal-message {
     margin: 0 0 20px;
     color: var(--primary-text);
-    font-size: 1rem;
+    font-size: var(--modal-text-body);
     line-height: 1.45;
     white-space: pre-line;
     overflow-wrap: anywhere;
@@ -819,12 +827,12 @@ img[data-zoom-src] {
     justify-content: center;
     gap: 6px;
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: var(--modal-text-small);
     cursor: pointer;
 
     border: none;
     border-radius: var(--btn-radius);
-    padding: 8px 12px;
+    padding: 7px 14px;
 
     transition: background-color 0.15s ease;
     text-decoration: none;
@@ -859,8 +867,8 @@ img[data-zoom-src] {
 }
 
 .confirm-modal-btn svg {
-    width: 22px;
-    height: 22px;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
 }
 
@@ -944,7 +952,7 @@ img[data-zoom-src] {
 }
 
 .review-payment-summary-title {
-    font-size: 0.9rem;
+    font-size: var(--modal-text-body);
     color: var(--secondary-text);
     white-space: normal;
     overflow-wrap: break-word;
@@ -952,14 +960,14 @@ img[data-zoom-src] {
 }
 
 .review-payment-summary-meta {
-    font-size: 1rem;
+    font-size: var(--modal-text-body);
     font-weight: 700;
     color: var(--brand-text);
     margin: 0 0 0.25rem;
 }
 
 .review-payment-note {
-    font-size: 0.9rem;
+    font-size: var(--modal-text-body);
     font-style: normal;
     color: var(--secondary-text);
 }
@@ -1006,8 +1014,8 @@ img[data-zoom-src] {
 .review-payment-primary-actions button {
     flex: 1 1 0;
     justify-content: center;
-    padding: 10px 16px;
-    font-size: 0.95em;
+    padding: 8px 14px;
+    font-size: var(--modal-text-small);
     border-radius: 4px;
 }
 
@@ -1020,7 +1028,7 @@ img[data-zoom-src] {
     display: block;
     max-width: none;
     margin-top: .75rem;
-    font-size: .9rem;
+    font-size: var(--modal-text-body);
 }
 
 @media (max-width: 768px) {

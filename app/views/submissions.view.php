@@ -41,8 +41,15 @@ $statusMeta = [
         'label' => 'Approved',
         'color' => '#009E73',
         'icon'  => 'check-circle-icon',
-        'desc'  => "Congratulations, your protocol has been approved! Download the soft copy of your animal research clearance and pick up the embossed copy at the CCARD office. When your research is completed or cancelled, press **Report as Completed** or **Report as Cancelled** on the protocol card so CCARD can update its records.",
+        'desc'  => "Congratulations, your protocol has been approved! Download the soft copy of your animal research clearance, which is for temporary reference only, and pick up the embossed copy at the CCARD office. When your research is completed or cancelled, choose **Report as Completed** or **Report as Cancelled** from the three dots menu on the protocol card so CCARD can update its records.",
     ],
+];
+
+$archivedMeta = [
+    'label' => 'Archive',
+    'color' => '#6B7280',
+    'icon'  => 'archive-icon',
+    'desc'  => 'Protocols you discontinued. They no longer move forward, and only CCARD can restore them.',
 ];
 
 $stageSlugByStatus = [
@@ -50,7 +57,7 @@ $stageSlugByStatus = [
     'needs revision' => 'returned-for-revision',
 ];
 
-// ===== Counts for the status tabs and the archive link =====
+// ===== Counts for the status tabs and the Archived tab =====
 $countsBySlug = [];
 foreach ($protocols as $protocol) {
     $slug = !empty($protocol['discontinued_at'])
@@ -66,6 +73,7 @@ $allCount      = count($protocols) - $archivedCount;
 <link rel="stylesheet" href="<?= asset_css('payment-badge.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('history-modal.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('pagination.css') ?>">
+<link rel="stylesheet" href="<?= asset_css('status-underline.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('submissions.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('protocol-menu.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('application.css') ?>">
@@ -120,42 +128,26 @@ $allCount      = count($protocols) - $archivedCount;
             </div>
         <?php endif; ?>
 
-        <!-- ===== Sort, status tabs, search, archive and stage guide ===== -->
+        <!-- ===== Status tabs and stage guide ===== -->
         <div class="results-bar results-bar--tabs">
-            <?php $sortSelectId = 'submissionsSortSelect';
-            $sortDefault  = 'updated_desc';
-            $sortTarget   = '.protocols-list';
-            $sortCompact  = true;
-            include __DIR__ . '/includes/sort-control.php'; ?>
-            <?php include __DIR__ . '/includes/status-filters.php'; ?>
-
-            <div class="results-bar-end">
-                <button type="button" class="legend-info-btn inbox-search-btn" id="inboxSearchBtn"
-                    aria-haspopup="dialog" aria-label="Search protocols" title="Search protocols">
-                    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <use href="#search-icon" />
-                    </svg>
-                </button>
-                <button type="button" class="action-link archived-link" id="archivedLink" aria-haspopup="dialog">
-                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <use href="#archive-icon" />
-                    </svg>
-                    Archive (<?= $archivedCount ?>)
-                </button>
+            <div class="status-filters-row">
+                <?php $archiveTabCount = $archivedCount;
+                include __DIR__ . '/includes/status-filters.php'; ?>
 
                 <!-- ===== Stage guide ===== -->
                 <div class="legend-info-wrapper" id="legendInfoWrapper">
                     <button type="button" class="legend-info-btn" id="legendInfoBtn"
                         aria-expanded="false" aria-controls="legendInfoPanel"
-                        aria-label="What do the stages mean? What should I do?">
+                        aria-label="What do the stages mean? What should I do?" title="What do the stages mean?">
                         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <use href="#question-info-icon" />
                         </svg>
                     </button>
 
                     <div class="legend-info-panel" id="legendInfoPanel" role="dialog" aria-label="What the stages mean">
-                        <?php foreach ($statusMeta as $slug => $meta): ?>
-                            <div class="legend-info-row">
+                        <?php include __DIR__ . '/includes/legend-info-head.php'; ?>
+                        <?php foreach ($statusMeta + ['archived' => $archivedMeta] as $slug => $meta): ?>
+                            <div class="legend-info-row<?= $slug === 'archived' ? ' legend-info-row--detached' : '' ?>">
                                 <span class="legend-icon" style="background:<?= $meta['color'] ?>">
                                     <?= statusIconSvg($meta['icon'], 11) ?>
                                 </span>
@@ -175,8 +167,17 @@ $allCount      = count($protocols) - $archivedCount;
             </div>
         </div>
 
-        <?php $searchPlaceholder = 'Search by title...';
-        include __DIR__ . '/includes/inbox-search-modal.php'; ?>
+        <!-- ===== Search and sort ===== -->
+        <div class="results-bar results-bar--toolbar">
+            <?php $searchPlaceholder = 'Search by title...';
+            include __DIR__ . '/includes/inbox-search-field.php'; ?>
+            <?php $sortSelectId = 'submissionsSortSelect';
+            $sortDefault  = 'updated_desc';
+            $sortTarget   = '.protocols-list';
+            $sortOmit     = ['status'];
+            $sortCompact  = true;
+            include __DIR__ . '/includes/sort-control.php'; ?>
+        </div>
 
         <?php if (empty($protocols)): ?>
             <div class="empty-state">
@@ -191,10 +192,10 @@ $allCount      = count($protocols) - $archivedCount;
 
         <?php else: ?>
             <div class="protocols-list">
-                <?php $archivedRows = '';
-                foreach ($protocols as $protocol):
+                <?php foreach ($protocols as $protocol):
                     $date          = date(DATE_FORMAT, strtotime($protocol['submitted_at']));
-                    $updatedDate   = date(DATE_FORMAT, strtotime($protocol['last_activity_at']));
+                    $updatedDate   = format_short_date($protocol['last_activity_at']);
+                    $updatedFull   = date(DATETIME_FORMAT, strtotime($protocol['last_activity_at']));
                     $statusLower   = strtolower($protocol['status']);
                     $stageSlug     = $stageSlugByStatus[$statusLower] ?? $statusLower;
                     $isDiscontinued = !empty($protocol['discontinued_at']);
@@ -209,99 +210,91 @@ $allCount      = count($protocols) - $archivedCount;
                     $isReviewedStatus = $statusLower === 'reviewed';
                     $paymentStatus = $protocol['payment_status'] ?? 'unpaid';
                     $canConfirmPayment = !$isDiscontinued && $isReviewedStatus && in_array($paymentStatus, ['unpaid', 'rejected'], true);
+                    $isActiveApproved = $isApproved && !$isDiscontinued;
+                    $hardCopyPending  = $isActiveApproved && empty($protocol['hard_copy_released_at']);
+                    $hardCopyPickedUp = $isActiveApproved && !empty($protocol['hard_copy_released_at']);
+                    $outcomeDue       = $isActiveApproved && $recordStatus === RecordModel::DEFAULT_STATUS;
+                    $outcomeReported  = $isActiveApproved && in_array($recordStatus, RecordModel::OUTCOME_STATUSES, true);
+                    $periodEnded      = $outcomeDue && $clearanceExpired;
+                    $outcomeMenuItems = [];
+                    if ($outcomeDue) {
+                        foreach (RecordModel::OUTCOME_STATUSES as $outcome) {
+                            $outcomeMenuItems[] = ['action' => 'report-' . strtolower($outcome), 'label' => 'Report as ' . $outcome, 'icon' => $outcome === 'Completed' ? 'check-icon' : 'close-icon'];
+                        }
+                    }
                     $versionNum    = submission_round_label((int) ($protocol['latest_version'] ?? 1));
                     $protocolIdInt = (int) $protocol['protocol_id'];
                     $viewerRef     = protocol_ref($protocolIdInt, (string) $protocol['research_title']);
                     $submittedIso  = date('c', strtotime($protocol['submitted_at']));
-                    ob_start();
                 ?>
-                    <div class="protocol protocol--timeline" id="protocol-<?= $protocolIdInt ?>"
+                    <div class="protocol protocol--timeline<?= $isDiscontinued ? ' protocol--compact' : '' ?>" id="protocol-<?= $protocolIdInt ?>" <?= $isDiscontinued ? ' data-archive-category="discontinued"' : '' ?>
                         data-filter-slug="<?= $isDiscontinued ? 'archived' : htmlspecialchars($stageSlug, ENT_QUOTES, 'UTF-8') ?>"
                         data-submitted="<?= htmlspecialchars($submittedIso, ENT_QUOTES, 'UTF-8') ?>"
                         data-updated="<?= htmlspecialchars(date('c', strtotime($protocol['last_activity_at'])), ENT_QUOTES, 'UTF-8') ?>"
                         data-title="<?= htmlspecialchars(strtolower($protocol['research_title']), ENT_QUOTES, 'UTF-8') ?>">
 
                         <div class="protocol-meta">
-                            <p class="research-title">
-                                <?= htmlspecialchars($protocol['research_title'], ENT_QUOTES, 'UTF-8') ?>
-                                <?php if ($isDiscontinued): ?>
-                                    <span class="status-dot status-dot--danger">Discontinued</span>
-                                <?php elseif ($isReviewedStatus): ?>
-                                    <span class="status-dot payment-badge payment-badge--<?= htmlspecialchars($paymentStatus, ENT_QUOTES, 'UTF-8') ?>">
-                                        <?= htmlspecialchars(ProtocolModel::PAYMENT_LABELS[$paymentStatus] ?? 'Unpaid', ENT_QUOTES, 'UTF-8') ?>
-                                    </span>
+                            <p class="research-title"><?= htmlspecialchars($protocol['research_title'], ENT_QUOTES, 'UTF-8') ?></p>
+                            <?php $showPaymentBadge = !$isDiscontinued && $isReviewedStatus; ?>
+                            <?php if ($showPaymentBadge || $hardCopyPending || $hardCopyPickedUp || $periodEnded || $outcomeReported): ?>
+                                <div class="protocol-badges">
+                                    <?php if ($showPaymentBadge): ?>
+                                        <span class="status-dot payment-badge payment-badge--<?= htmlspecialchars($paymentStatus, ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars(ProtocolModel::PAYMENT_LABELS[$paymentStatus] ?? 'Unpaid', ENT_QUOTES, 'UTF-8') ?>
+                                        </span>
+                                    <?php endif; ?>
+                                    <?php if ($hardCopyPending): ?>
+                                        <span class="status-dot status-dot--info">Ready for pickup</span>
+                                    <?php elseif ($hardCopyPickedUp): ?>
+                                        <span class="status-dot status-dot--success">Hard copy picked up</span>
+                                    <?php endif; ?>
+                                    <?php if ($periodEnded): ?>
+                                        <span class="status-dot status-dot--warning">Research period ended</span>
+                                    <?php elseif ($outcomeReported): ?>
+                                        <span class="status-dot <?= $recordStatus === 'Completed' ? 'status-dot--success' : 'status-dot--warning' ?>"><?= htmlspecialchars($recordStatus, ENT_QUOTES, 'UTF-8') ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
+                            <?php if (!$isDiscontinued): ?>
+                                <div class="protocol-meta-line">
+                                    <span class="protocol-updated" title="<?= htmlspecialchars($updatedFull, ENT_QUOTES, 'UTF-8') ?>">Last updated <?= $updatedDate ?></span>
+                                    <?php
+                                    $detailsId   = $protocolIdInt;
+                                    $detailItems = [
+                                        ['Round', $versionNum],
+                                        ['Submitted', $date],
+                                    ];
+                                    if ($hardCopyPending) {
+                                        $detailItems[] = ['Hard Copy Status', 'Ready for pickup at the BSU-CCARD Office, Monday to Friday, from 8:00 AM to 5:00 PM. <a href="' . ROOT . '/contact" class="underlined">Find the office</a>', true];
+                                    }
+                                    if ($hardCopyPickedUp) {
+                                        $detailItems[] = ['Hard Copy Status', 'Picked up on ' . date(DATETIME_FORMAT, strtotime($protocol['hard_copy_released_at'])) . '.'];
+                                    }
+                                    if ($periodEnded) {
+                                        $detailItems[] = ['Research Status', 'Ended on ' . date(DATE_FORMAT, strtotime($protocol['clearance_ends_on'])) . '. Report your research as Completed or Cancelled from the three dots menu.'];
+                                    } elseif ($outcomeDue) {
+                                        $detailItems[] = ['Research Status', 'Ongoing. Report it as Completed or Cancelled from the three dots menu.'];
+                                    } elseif ($outcomeReported) {
+                                        $detailItems[] = ['Research Status', htmlspecialchars($recordStatus, ENT_QUOTES, 'UTF-8') . '. If this is not correct, please <a href="' . ROOT . '/contact" class="underlined">contact us</a>.', true];
+                                    }
+                                    include 'includes/protocol-details.php';
+                                    ?>
+                                </div>
+                            <?php else: ?>
+                                <p class="archive-note archive-status">
+                                    <span class="archive-type"><?= statusIconSvg('file-x-icon', 14) ?> Discontinued</span>
+                                    <span><?= format_short_date_on($protocol['discontinued_at']) ?> while <?= htmlspecialchars($protocol['status'], ENT_QUOTES, 'UTF-8') ?></span>
+                                </p>
+                                <?php if (!empty($protocol['discontinued_reason'])): ?>
+                                    <p class="archive-note archive-note-reason"><span class="archive-reason-label">Reason</span><?= htmlspecialchars($protocol['discontinued_reason'], ENT_QUOTES, 'UTF-8') ?></p>
                                 <?php endif; ?>
-                            </p>
-                            <div class="protocol-meta-line">
-                                <span class="protocol-updated">Last updated <?= $updatedDate ?></span>
-                                <?php
-                                $detailsId   = $protocolIdInt;
-                                $detailItems = [
-                                    ['Round', $versionNum],
-                                    ['Submitted', $date],
-                                ];
-                                include 'includes/protocol-details.php';
-                                ?>
-                            </div>
-                            <?php if ($isDiscontinued):
-                                $archiveReason = [
-                                    'tone'    => 'danger',
-                                    'label'   => 'Archived because you discontinued it',
-                                    'text'    => 'Discontinued on ' . date(DATE_FORMAT, strtotime($protocol['discontinued_at'])) . ' while ' . $protocol['status'] . '.',
-                                    'comment' => (string) $protocol['discontinued_reason'],
-                                ];
-                                include 'includes/archive-reason.php';
-                            endif; ?>
+                            <?php endif; ?>
 
                             <?php if (!$isDiscontinued && $paymentStatus === 'rejected' && !empty($protocol['payment_rejection_comment'])): ?>
                                 <div class="return-reason-inline">
                                     <p class="return-reason-by">Your payment was rejected:</p>
                                     <p class="return-reason-comment"><?= htmlspecialchars($protocol['payment_rejection_comment'], ENT_QUOTES, 'UTF-8') ?></p>
                                 </div>
-                            <?php endif; ?>
-
-                            <?php if ($isApproved && !$isDiscontinued):
-                                $hardCopyPending = empty($protocol['hard_copy_released_at']);
-                                $outcomeReported = in_array($recordStatus, RecordModel::OUTCOME_STATUSES, true);
-                            ?>
-                                <?php if ($hardCopyPending || $recordStatus === RecordModel::DEFAULT_STATUS || $outcomeReported): ?>
-                                    <div class="clearance-notes">
-                                        <?php if ($hardCopyPending): ?>
-                                            <p class="clearance-reminder">
-                                                <?= statusIconSvg('clock-icon', 14) ?>
-                                                <span><strong>Embossed hard copy ready for pickup</strong> at the BSU-CCARD Office, Monday to Friday, 8:00 AM to 5:00 PM. Your downloaded clearance is for temporary reference only. <a href="<?= ROOT ?>/contact" class="underlined">Find the office</a></span>
-                                            </p>
-                                        <?php endif; ?>
-                                        <?php if ($recordStatus === RecordModel::DEFAULT_STATUS): ?>
-                                            <div class="clearance-reminder">
-                                                <?= statusIconSvg('beaker-icon', 14) ?>
-                                                <span>
-                                                    <?php if ($clearanceExpired): ?>
-                                                        <strong>Your research period ended on <?= date(DATE_FORMAT, strtotime($protocol['clearance_ends_on'])) ?>.</strong> Kindly let us know if you have completed or cancelled your research.
-                                                    <?php else: ?>
-                                                        <strong>Finished or stopped your research?</strong> Kindly let us know so we can update our records.
-                                                    <?php endif; ?>
-                                                </span>
-                                                <div class="research-outcome-actions">
-                                                    <?php foreach (RecordModel::OUTCOME_STATUSES as $outcome): ?>
-                                                        <button type="button" class="button"
-                                                            data-protocol-id="<?= $protocolIdInt ?>"
-                                                            data-outcome="<?= $outcome ?>"
-                                                            data-research-title="<?= htmlspecialchars($protocol['research_title'], ENT_QUOTES, 'UTF-8') ?>"
-                                                            onclick="reportResearchOutcome(+this.dataset.protocolId, this.dataset.outcome, this.dataset.researchTitle)">
-                                                            Report as <?= $outcome ?>
-                                                        </button>
-                                                    <?php endforeach; ?>
-                                                </div>
-                                            </div>
-                                        <?php elseif ($outcomeReported): ?>
-                                            <p class="clearance-reminder">
-                                                <?= statusIconSvg('check-icon', 14) ?>
-                                                <span><strong>Congratulations on completing your research!</strong> If this is not correct, please contact us.</span>
-                                            </p>
-                                        <?php endif; ?>
-                                    </div>
-                                <?php endif; ?>
                             <?php endif; ?>
 
                             <?php if ($needsRevision && (!empty($returnIssues) || !empty($protocol['rr_comment']))): ?>
@@ -323,14 +316,16 @@ $allCount      = count($protocols) - $archivedCount;
                             <?php endif; ?>
                         </div>
 
-                        <div class="protocol-progress">
-                            <?php include 'includes/protocol-stepper.php'; ?>
-                        </div>
+                        <?php if (!$isDiscontinued): ?>
+                            <div class="protocol-progress">
+                                <?php include 'includes/protocol-stepper.php'; ?>
+                            </div>
+                        <?php endif; ?>
 
                         <!-- Actions -->
                         <div class="actions">
                             <?php if ($needsRevision): ?>
-                                <a class="button button--primary" href="<?= ROOT ?>/apply/viewer/<?= $viewerRef ?>">
+                                <a class="button button--danger" href="<?= ROOT ?>/apply/viewer/<?= $viewerRef ?>">
                                     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                         <use href="#upload-icon" />
                                     </svg>
@@ -353,7 +348,7 @@ $allCount      = count($protocols) - $archivedCount;
                                     Download Clearance
                                 </a>
                             <?php elseif ($canConfirmPayment): ?>
-                                <button class="button button--primary"
+                                <button class="button <?= $paymentStatus === 'rejected' ? 'button--danger' : 'button--primary' ?>"
                                     data-protocol-id="<?= $protocolIdInt ?>"
                                     data-rejection-reason="<?= htmlspecialchars($paymentStatus === 'rejected' ? ($protocol['payment_rejection_comment'] ?? '') : '', ENT_QUOTES, 'UTF-8') ?>"
                                     data-research-title="<?= htmlspecialchars($protocol['research_title'], ENT_QUOTES, 'UTF-8') ?>"
@@ -361,7 +356,7 @@ $allCount      = count($protocols) - $archivedCount;
                                     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                         <use href="#upload-icon" />
                                     </svg>
-                                    <?= $paymentStatus === 'rejected' ? 'View rejection and resubmit' : 'Pay Clearance Fee' ?>
+                                    <?= $paymentStatus === 'rejected' ? 'Resubmit Payment Proof' : 'Pay Clearance Fee' ?>
                                 </button>
                             <?php endif; ?>
 
@@ -375,19 +370,12 @@ $allCount      = count($protocols) - $archivedCount;
                                         View
                                     </a>
                                 <?php endif; ?>
-                                <?php $menu = ProtocolMenu::forRow($protocol, $actor);
+                                <?php $menu = ProtocolMenu::forRow($protocol, $actor, $outcomeMenuItems);
                                 include 'includes/protocol-menu.php'; ?>
                             </div>
                         </div>
                     </div>
-                <?php
-                    $cardHtml = ob_get_clean();
-                    if ($isDiscontinued) {
-                        $archivedRows .= $cardHtml;
-                    } else {
-                        echo $cardHtml;
-                    }
-                endforeach; ?>
+                <?php endforeach; ?>
 
                 <p class="no-results" id="noResultsMsg">
                     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -410,9 +398,6 @@ $allCount      = count($protocols) - $archivedCount;
                     </select>
                 </div>
             </div>
-
-            <?php $archiveText = 'Protocols you discontinued are kept here for your records. They no longer move forward.';
-            include 'includes/archive-modal.php'; ?>
         <?php endif; ?>
     </main>
 </div>
@@ -422,10 +407,10 @@ $guideId    = 'protocols';
 $guideSteps = [
     [RESEARCHER_HOME_LABEL, 'This page lists every protocol you have submitted and what to do with each one. Let us walk through it.'],
     ['New Application', 'Start a new protocol application here. If you have one in progress, you can click on **resume**.', '#apply-actions-sub'],
-    ['Sort', 'Change the order of your list: newest or oldest submitted, recently updated, or by title.', '.dashboard-sort-group'],
     ['Status tabs', 'Show one stage at a time, with the number of protocols in each.', '#statusFilters'],
-    ['Search', 'Press the magnifier to find a protocol in the list by its title. It stays highlighted while a search is active.', '#inboxSearchBtn'],
-    ['Archive', 'Discontinued protocols move to the archive, out of your main list. Press **Archive** to open the archive window. Press the **X** or click outside the window to close it.', '#archivedLink'],
+    ['Archived', $archivedMeta['desc'], '.status-card--archived'],
+    ['Search', 'Type in the search box to find a protocol in the list by its title.', '.inbox-search-wrap'],
+    ['Sort', 'Change the order of your list: recently updated, newest or oldest submitted, or by title.', '.dashboard-sort-group'],
     ['Stage guide', 'Press the question mark to read what each stage means and what you need to do.', '.legend-info-wrapper'],
 ];
 foreach ($statusMeta as $meta) {
@@ -433,9 +418,9 @@ foreach ($statusMeta as $meta) {
 }
 $guideSteps = array_merge($guideSteps, [
     ['Your protocols', 'Each card is one protocol. It shows the title and a timeline of the stage it is at.', '.protocols-list .protocol:first-visible'],
-    ['Details', 'Press the **Submission details** button, the circled "i" under the protocol title, to see the round and the date the protocol was submitted.', '.protocols-list .protocol .protocol-details-trigger:first-visible'],
+    ['Details', 'Press the **Submission details** button, the circled "i" under the protocol title, to see the round and the date the protocol was submitted. For an approved protocol it also shows the hard copy pickup details and the status of your research.', '.protocols-list .protocol .protocol-details-trigger:first-visible'],
     ['Actions', 'The **view** button opens the protocol so you can read your submission and any comments made. When applicable, you will be able to resubmit, pay your clearance processing fee, and download your digital animal research clearance.', '.protocols-list .protocol .actions:first-visible'],
-    ['More actions', "The three dots menu holds everything else you can do with a protocol. You may download, rename, or discontinue your protocol, which moves it to your archive. View your protocol history, and submit an amendment to your protocol. \n\nSubmit an amendment of your protocol **IF AND ONLY IF** you absolutely must change details in your protocol after you have received your animal research clearance. Submitting an amendment informs CCARD of these necessary changes.", '.protocols-list .protocol .actions-secondary .protocol-menu-trigger:first-visible'],
+    ['More actions', "The three dots menu holds everything else you can do with a protocol. You may download, rename, or discontinue your protocol, which moves it to your archive. View your protocol history, and submit an amendment to your protocol. \n\nSubmit an amendment of your protocol **IF AND ONLY IF** you absolutely must change details in your protocol after you have received your animal research clearance. Submitting an amendment informs CCARD of these necessary changes. \n\nOnce your protocol is approved, report your research as **Completed** or **Cancelled** here so CCARD can update its records.", '.protocols-list .protocol .actions-secondary .protocol-menu-trigger:first-visible'],
     ['Pagination', 'Move between pages and choose how many protocols to show per page.', '#paginationBar'],
 ]);
 include 'includes/guide.php';
@@ -455,6 +440,7 @@ include 'includes/guide.php';
 <script src="<?= asset_js('protocol-menu.js') ?>"></script>
 <script src="<?= asset_js('protocol-details.js') ?>"></script>
 <script src="<?= asset_js('protocol-list.js') ?>"></script>
+<script src="<?= asset_js('status-underline.js') ?>"></script>
 
 <!-- Verify Payment modal -->
 
@@ -592,7 +578,6 @@ include 'includes/guide.php';
 </script>
 
 <script src="<?= asset_js('pagination.js') ?>"></script>
-<script src="<?= asset_js('archive-window.js') ?>"></script>
 <script src="<?= asset_js('inbox-search.js') ?>"></script>
 <script>
     const ROOT_URL = <?= json_encode(ROOT) ?>;
@@ -612,18 +597,10 @@ include 'includes/guide.php';
     const PAGE_STORAGE_KEY = CURRENT_USER_ID + ':protocolsPage';
     const savedPage = parseInt(sessionStorage.getItem(PAGE_STORAGE_KEY), 10) || 1;
 
-    // ===== Archive: discontinued protocols live in their own window =====
     const noResultsMsg = document.getElementById('noResultsMsg');
     const noResultsText = document.getElementById('noResultsText');
     const statusFilters = document.getElementById('statusFilters');
     let statusFilter = '';
-    const archiveList = document.getElementById('archiveList');
-    const archiveEmpty = document.getElementById('archiveEmpty');
-    const archiveWindow = createArchiveWindow({
-        button: document.getElementById('archivedLink'),
-        backdrop: document.getElementById('archiveBackdrop')
-    });
-    archiveEmpty?.classList.toggle('is-visible', !archiveList?.querySelector('.protocol'));
 
     // ===== Search =====
     const inboxSearch = createInboxSearch({
@@ -633,18 +610,36 @@ include 'includes/guide.php';
         }
     });
 
-    // ===== Status filter =====
+    // ===== Status filter (the Archived tab keeps ?archive=1 so Back from the viewer returns to it) =====
+    function selectTab(slug) {
+        statusFilter = slug;
+        statusFilters.querySelectorAll('.status-card').forEach(btn => {
+            const isCurrent = btn.dataset.status === slug;
+            btn.classList.toggle('active', isCurrent);
+            btn.setAttribute('aria-pressed', isCurrent);
+        });
+        const url = new URL(window.location);
+        if (slug === 'archived') url.searchParams.set('archive', '1');
+        else url.searchParams.delete('archive');
+        if (slug && slug !== 'archived') url.searchParams.set('status', slug);
+        else url.searchParams.delete('status');
+        history.replaceState(null, '', url);
+        saveViewPreference('protocolsStatus', slug === 'archived' ? '' : slug);
+    }
+
     statusFilters.addEventListener('click', e => {
         const tab = e.target.closest('.status-card');
         if (!tab) return;
-        statusFilter = tab.dataset.status;
-        statusFilters.querySelectorAll('.status-card').forEach(btn => {
-            btn.classList.toggle('active', btn === tab);
-            btn.setAttribute('aria-pressed', btn === tab);
-        });
+        selectTab(tab.dataset.status);
         pager.page = 1;
         renderProtocols();
     });
+
+    const startParams = new URLSearchParams(window.location.search);
+    const requestedStatus = startParams.get('archive') === '1' ?
+        'archived' :
+        (startParams.get('status') ?? VIEW_PREFERENCES.protocolsStatus ?? '');
+    if (requestedStatus && statusFilters.querySelector(`[data-status="${CSS.escape(requestedStatus)}"]`)) selectTab(requestedStatus);
 
     // ===== Render the current page (cards are already in sorted order) =====
     function protocolCards() {
@@ -652,7 +647,7 @@ include 'includes/guide.php';
     }
 
     function inCurrentTab(card) {
-        return !statusFilter || card.dataset.filterSlug === statusFilter;
+        return statusFilter ? card.dataset.filterSlug === statusFilter : card.dataset.filterSlug !== 'archived';
     }
 
     function viewCards() {
@@ -672,12 +667,8 @@ include 'includes/guide.php';
 
         noResultsMsg.classList.toggle('is-visible', shownCards.length === 0);
         if (inboxSearch.query) noResultsText.textContent = 'No protocols match your search.';
+        else if (statusFilter === 'archived') noResultsText.textContent = 'No archived protocols.';
         else noResultsText.textContent = statusFilter ? 'No protocols in this stage.' : 'All your protocols are in the archive.';
-
-        const tabTotal = protocolCards().filter(inCurrentTab).length;
-        inboxSearch.setSummary(inboxSearch.query ?
-            `Showing ${shownCards.length} of ${tabTotal} protocol${tabTotal === 1 ? '' : 's'}` :
-            '');
     }
 
     // ===== Sort by =====
@@ -715,8 +706,8 @@ include 'includes/guide.php';
 
         const card = id && document.getElementById('protocol-' + id);
         if (!card) return;
-        if (card.closest('#archiveList')) archiveWindow.set(true);
-        else pager.goToItem(viewCards(), card);
+        if (!inCurrentTab(card)) selectTab(card.dataset.filterSlug);
+        pager.goToItem(viewCards(), card);
         card.scrollIntoView({
             block: 'center'
         });
@@ -786,6 +777,12 @@ include 'includes/guide.php';
             })
             .catch(() => {});
     })();
+
+    // ===== Menu actions: report the research outcome =====
+    window.protocolRowActions = {
+        'report-completed': (protocolId, item) => reportResearchOutcome(protocolId, 'Completed', item.closest('.protocol-menu').dataset.title),
+        'report-cancelled': (protocolId, item) => reportResearchOutcome(protocolId, 'Cancelled', item.closest('.protocol-menu').dataset.title)
+    };
 
     // ===== Download Clearance: also open images in a new tab =====
     document.querySelectorAll('.download-clearance-btn[data-is-image="1"]').forEach(btn => {

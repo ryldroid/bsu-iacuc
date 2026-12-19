@@ -216,7 +216,7 @@
 
 .clearance-modal-helper {
   font-style: normal;
-  font-size: 0.95em;
+  font-size: var(--modal-text-body);
 }
 
 

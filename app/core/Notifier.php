@@ -9,7 +9,7 @@ class Notifier
     'reviewed'       => ['Review Passed: Pay Clearance Fee', 'passed CCARD review. Please pay the Php 100.00 clearance fee. Go to ' . RESEARCHER_HOME_LABEL . ' and press "Pay Clearance Fee" on this protocol.'],
     'reviewed paid'  => ['Protocol Moved Back to Reviewed', 'was moved back to Reviewed. Your payment is already verified, so no action is needed. Please wait for endorsement to Department of Agriculture - Regional Field Office - Cordillera Administrative Region (DA-RFO-CAR).'],
     'endorsed'       => ['Protocol Endorsed', 'has been endorsed to Department of Agriculture - Regional Field Office - Cordillera Administrative Region (DA-RFO-CAR). No action needed. Please wait while BAI processes your animal research clearance.'],
-    'approved'       => ['Protocol Approved', 'has been approved. Download your clearance from ' . RESEARCHER_HOME_LABEL . ', then visit the CCARD office to claim the embossed hard copy. Once your research is completed or cancelled, press "Report as Completed" or "Report as Cancelled" on this protocol in ' . RESEARCHER_HOME_LABEL . ' so CCARD can update its records.'],
+    'approved'       => ['Protocol Approved', 'has been approved. Download your clearance from ' . RESEARCHER_HOME_LABEL . ', then visit the CCARD office to claim the embossed hard copy. Once your research is completed or cancelled, choose "Report as Completed" or "Report as Cancelled" from the three dots menu of this protocol in ' . RESEARCHER_HOME_LABEL . ' so CCARD can update its records.'],
   ];
 
   public const NEXT_STEPS = [

@@ -95,26 +95,15 @@ $archivedMeta = [
     'label' => 'Archive',
     'color' => '#6B7280',
     'icon'  => 'archive-icon',
+    'desc'  => 'Archived, discontinued and inactive researcher protocols, kept out of the other tabs.',
 ];
 
 // ===== Archive categories: why a protocol is in the Archive =====
 $archiveCategoryMeta = [
-    'all'          => [
-        'label' => 'All',
-        'desc'  => $archivedMeta['desc'],
-    ],
-    'ccard'        => [
-        'label' => 'Archived by CCARD',
-        'desc'  => 'Protocols CCARD personnel archived. Restoring one returns it to the main list.',
-    ],
-    'discontinued' => [
-        'label' => 'Discontinued',
-        'desc'  => 'Protocols the researcher stopped. Restoring one lets the researcher continue it.',
-    ],
-    'inactive'     => [
-        'label' => 'Inactive researchers',
-        'desc'  => 'Approved protocols of researchers whose accounts are inactive. They return to the main list on their own when the researcher reactivates their account.',
-    ],
+    'all'          => ['label' => 'All types'],
+    'ccard'        => ['label' => 'Archived by CCARD'],
+    'discontinued' => ['label' => 'Discontinued'],
+    'inactive'     => ['label' => 'Inactive researchers'],
 ];
 
 foreach ($protocols as &$protocol) {
@@ -166,6 +155,7 @@ foreach ($protocols as $p) {
 <link rel="stylesheet" href="<?= asset_css('researcher-modal.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('history-modal.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('pagination.css') ?>">
+<link rel="stylesheet" href="<?= asset_css('status-underline.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('personnel/personnel-home.css') ?>">
 <link rel="stylesheet" href="<?= asset_css('protocol-menu.css') ?>">
 <?php if ($personnelRole === 'staff'): ?>
@@ -190,243 +180,294 @@ foreach ($protocols as $p) {
             </div>
         </div>
 
-        <div class="dashboard-panel">
+        <?php include dirname(__DIR__) . '/includes/flash.php'; ?>
 
-            <?php include dirname(__DIR__) . '/includes/flash.php'; ?>
+        <?php if (empty($protocols)): ?>
+            <!-- ===== Empty state ===== -->
+            <div class="empty-state">
+                <h3>
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <use href="#file-x-icon" />
+                    </svg>
+                    No protocols yet
+                </h3>
+                <p>No protocol submissions have been received.</p>
+            </div>
 
-            <?php if (empty($protocols)): ?>
-                <!-- ===== Empty state ===== -->
-                <div class="empty-state">
-                    <h3>
-                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <use href="#file-x-icon" />
-                        </svg>
-                        No protocols yet
-                    </h3>
-                    <p>No protocol submissions have been received.</p>
-                </div>
+        <?php else: ?>
 
-            <?php else: ?>
-
-                <!-- ===== Sort, status tabs, search, archive and stage guide ===== -->
-                <div class="results-bar results-bar--tabs">
-                    <?php $sortSelectId = 'inboxSortSelect';
-                    $sortDefault  = 'submitted_asc';
-                    $sortTarget   = null;
-                    $sortOmit     = ['status'];
-                    $sortCompact  = true;
-                    include dirname(__DIR__) . '/includes/sort-control.php'; ?>
+            <!-- ===== Status tabs and stage guide ===== -->
+            <div class="results-bar results-bar--tabs">
+                <div class="status-filters-row">
                     <?php $allCount = count($protocols) - $archivedCount;
+                    $archiveTabCount = $archivedCount;
                     include dirname(__DIR__) . '/includes/status-filters.php'; ?>
-                    <div class="results-bar-end">
-                        <button type="button" class="legend-info-btn inbox-search-btn" id="inboxSearchBtn"
-                            aria-haspopup="dialog" aria-label="Search protocols" title="Search protocols">
-                            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <use href="#search-icon" />
+
+                    <!-- ===== Stage guide ===== -->
+                    <div class="legend-info-wrapper" id="legendInfoWrapper">
+                        <button type="button" class="legend-info-btn" id="legendInfoBtn"
+                            aria-expanded="false" aria-controls="legendInfoPanel"
+                            aria-label="What do the stages mean?" title="What do the stages mean?">
+                            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <use href="#question-info-icon" />
                             </svg>
                         </button>
-                        <button type="button" class="action-link archived-link" id="archivedLink" aria-haspopup="dialog">
-                            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <use href="#archive-icon" />
-                            </svg>
-                            Archive (<?= $archivedCount ?>)
-                        </button>
 
-                        <!-- ===== Stage guide ===== -->
-                        <div class="legend-info-wrapper" id="legendInfoWrapper">
-                            <button type="button" class="legend-info-btn" id="legendInfoBtn"
-                                aria-expanded="false" aria-controls="legendInfoPanel"
-                                aria-label="What do the stages mean?">
-                                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <use href="#question-info-icon" />
-                                </svg>
-                            </button>
-
-                            <div class="legend-info-panel" id="legendInfoPanel" role="dialog" aria-label="What the stages mean">
-                                <?php foreach ($statusMeta as $slug => $meta): ?>
-                                    <div class="legend-info-row">
-                                        <span class="legend-icon" style="background:<?= $meta['color'] ?>">
-                                            <?= statusIconSvg($meta['icon'], 11) ?>
-                                        </span>
-                                        <div>
-                                            <p class="legend-info-title" style="color:<?= $meta['color'] ?>">
-                                                <?= htmlspecialchars($meta['label'], ENT_QUOTES, 'UTF-8') ?>
-                                                <?php if ($slug === 'returned-for-revision'): ?><span class="legend-info-tag">If applicable</span><?php endif; ?>
-                                            </p>
-                                            <p class="legend-info-desc">
-                                                <?= nl2br(Notifier::toHtml($meta['desc'])) ?>
-                                            </p>
-                                        </div>
+                        <div class="legend-info-panel" id="legendInfoPanel" role="dialog" aria-label="What the stages mean">
+                            <?php include dirname(__DIR__) . '/includes/legend-info-head.php'; ?>
+                            <?php foreach ($statusMeta + ['archived' => $archivedMeta] as $slug => $meta): ?>
+                                <div class="legend-info-row<?= $slug === 'archived' ? ' legend-info-row--detached' : '' ?>">
+                                    <span class="legend-icon" style="background:<?= $meta['color'] ?>">
+                                        <?= statusIconSvg($meta['icon'], 11) ?>
+                                    </span>
+                                    <div>
+                                        <p class="legend-info-title" style="color:<?= $meta['color'] ?>">
+                                            <?= htmlspecialchars($meta['label'], ENT_QUOTES, 'UTF-8') ?>
+                                            <?php if ($slug === 'returned-for-revision'): ?><span class="legend-info-tag">If applicable</span><?php endif; ?>
+                                        </p>
+                                        <p class="legend-info-desc">
+                                            <?= nl2br(Notifier::toHtml($meta['desc'])) ?>
+                                        </p>
                                     </div>
-                                <?php endforeach; ?>
-                            </div>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
                     </div>
                 </div>
+            </div>
 
+            <!-- ===== Search and sort ===== -->
+            <div class="results-bar results-bar--toolbar">
                 <?php $searchPlaceholder = 'Search by title or researcher...';
-                include dirname(__DIR__) . '/includes/inbox-search-modal.php'; ?>
+                include dirname(__DIR__) . '/includes/inbox-search-field.php'; ?>
+                <?php $sortSelectId = 'inboxSortSelect';
+                $sortDefault  = 'submitted_asc';
+                $sortTarget   = null;
+                $sortOmit     = ['status'];
+                $sortCompact  = true;
+                include dirname(__DIR__) . '/includes/sort-control.php'; ?>
 
-                <?php if (($user['role'] ?? '') === 'staff'): ?>
-                    <!-- ===== Bulk actions ===== -->
-                    <div class="bulk-actions-bar" id="bulkActionsBar" hidden>
-                        <div id="paymentFilterWrapper" class="bulk-payment-filter" hidden>
-                            <div class="dashboard-field-group">
-                                <label class="sort-filter-label" for="paymentFilterSelect">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                        <use href="#filter-icon" />
-                                    </svg>
-                                    Payment:
-                                </label>
-                                <select id="paymentFilterSelect" class="dashboard-select-trigger">
-                                    <option value="">All payments</option>
-                                    <?php foreach (ProtocolModel::PAYMENT_LABELS as $paymentValue => $paymentLabel): ?>
-                                        <option value="<?= $paymentValue ?>"><?= $paymentLabel ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <button type="button" class="action-link" id="paymentClearBtn" hidden>
-                                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <use href="#close-icon" />
-                                </svg>
-                                Clear filter
-                            </button>
-                        </div>
-
-                        <div class="bulk-select-controls" id="bulkSelectControls" hidden>
-                            <span class="bulk-select-count" id="bulkSelectCount">0 selected</span>
-                            <button type="button" class="row-btn row-btn-primary" id="bulkDownloadBtn" disabled>
-                                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <use href="#download-icon" />
-                                </svg>
-                                Download Selected
-                            </button>
-                            <button type="button" class="row-btn row-btn-primary" id="bulkEndorseBtn" disabled>
-                                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <use href="#upload-icon" />
-                                </svg>
-                                Upload Proof for Selected
-                            </button>
-                            <button type="button" class="row-btn row-btn-outline" id="selectAllBtn">
-                                Select All
-                            </button>
-                        </div>
-
-                        <button type="button" class="row-btn row-btn-outline" id="toggleSelectBtn" hidden
-                            title="Select protocols to download or endorse at once">
-                            <svg id="toggleSelectBtnIcon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <use href="#checkbox-icon" />
+                <!-- ===== Archive type filter (Archive tab only) ===== -->
+                <div class="dashboard-field-group archive-filter sort-compact" id="archiveFilter" hidden>
+                    <p class="sort-filter-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <use href="#filter-icon" />
+                        </svg>
+                        <span class="sr-only">Archive type</span>
+                    </p>
+                    <div class="sort-wrapper">
+                        <button type="button" class="mobile-sort-trigger dashboard-select-trigger mobile-dropdown-trigger" id="archiveCategoryTrigger" aria-haspopup="true" aria-expanded="false" title="Filter by archive type">
+                            <span id="archiveCategoryLabel"></span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <use href="#chev-down-icon" />
                             </svg>
-                            <span id="toggleSelectBtnLabel">Select</span>
+                        </button>
+                        <div class="dropdown-panel" id="archiveCategoryOptions" role="group" aria-label="Archive type">
+                            <?php foreach ($archiveCategories as $categoryKey => $category): ?>
+                                <button type="button" class="status-card<?= $categoryKey === $archiveCategoryDefault ? ' active' : '' ?>" data-category="<?= htmlspecialchars($categoryKey, ENT_QUOTES, 'UTF-8') ?>" data-label="<?= htmlspecialchars($category['label'], ENT_QUOTES, 'UTF-8') ?>" aria-pressed="<?= $categoryKey === $archiveCategoryDefault ? 'true' : 'false' ?>">
+                                    <span><?= htmlspecialchars($category['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    <span><?= (int) $category['count'] ?></span>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <?php if (($user['role'] ?? '') === 'staff'): ?>
+                <!-- ===== Bulk actions ===== -->
+                <div class="bulk-actions-bar" id="bulkActionsBar" hidden>
+                    <div id="paymentFilterWrapper" class="bulk-payment-filter" hidden>
+                        <div class="dashboard-field-group">
+                            <label class="sort-filter-label" for="paymentFilterSelect">
+                                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <use href="#filter-icon" />
+                                </svg>
+                                Payment:
+                            </label>
+                            <select id="paymentFilterSelect" class="dashboard-select-trigger">
+                                <option value="">All payments</option>
+                                <?php foreach (ProtocolModel::PAYMENT_LABELS as $paymentValue => $paymentLabel): ?>
+                                    <option value="<?= $paymentValue ?>"><?= $paymentLabel ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <button type="button" class="action-link" id="paymentClearBtn" hidden>
+                            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <use href="#close-icon" />
+                            </svg>
+                            Clear filter
                         </button>
                     </div>
-                <?php endif; ?>
 
-                <?php if ($personnelRole === 'staff'): ?>
-                    <!-- ===== Clearances ===== -->
-                    <section class="bulk-actions-bar" id="clearancePanel" hidden>
-                        <div class="bulk-actions-lead">
-                            <span class="sort-filter-label">
-                                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <use href="#clearance-icon" />
-                                </svg>
-                                Clearances
-                            </span>
-                        </div>
-                        <button type="button" class="row-btn row-btn-primary" id="clearanceUploadBtn"
-                            title="Upload clearance images, enter their AR Numbers and assign each to a protocol">
+                    <div class="bulk-select-controls" id="bulkSelectControls" hidden>
+                        <span class="bulk-select-count" id="bulkSelectCount">0 selected</span>
+                        <button type="button" class="row-btn row-btn-primary" id="bulkDownloadBtn" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <use href="#download-icon" />
+                            </svg>
+                            Download Selected
+                        </button>
+                        <button type="button" class="row-btn row-btn-primary" id="bulkEndorseBtn" disabled>
                             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                 <use href="#upload-icon" />
                             </svg>
-                            Assign Clearances
+                            Upload Proof for Selected
                         </button>
-                    </section>
-                <?php endif; ?>
+                        <button type="button" class="row-btn row-btn-outline" id="selectAllBtn">
+                            Select All
+                        </button>
+                    </div>
 
-                <!-- ===== Protocol list ===== -->
-                <div class="protocols-list" id="protocolsList">
+                    <button type="button" class="row-btn row-btn-outline" id="toggleSelectBtn" hidden
+                        title="Select protocols to download or endorse at once">
+                        <svg id="toggleSelectBtnIcon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <use href="#checkbox-icon" />
+                        </svg>
+                        <span id="toggleSelectBtnLabel">Select</span>
+                    </button>
+                </div>
+            <?php endif; ?>
 
-                    <?php
-                    $archivedRows = '';
-                    $iconMap = [
-                        'review'   => '#review-icon',
-                        'history'  => '#history-icon',
-                        'check'    => '#check-icon',
-                        'upload'   => '#upload-icon',
-                        'download' => '#download-icon',
-                        'back'     => '#back-icon',
-                        'reject'   => '#close-icon',
-                        'undo'     => '#undo-icon',
-                        'edit'     => '#edit-icon',
-                    ];
-                    ?>
+            <?php if ($personnelRole === 'staff'): ?>
+                <!-- ===== Clearances ===== -->
+                <section class="bulk-actions-bar" id="clearancePanel" hidden>
+                    <div class="bulk-actions-lead">
+                        <span class="sort-filter-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <use href="#clearance-icon" />
+                            </svg>
+                            Clearances
+                        </span>
+                    </div>
+                    <button type="button" class="row-btn row-btn-primary" id="clearanceUploadBtn"
+                        title="Upload clearance images, enter their AR Numbers and assign each to a protocol">
+                        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <use href="#upload-icon" />
+                        </svg>
+                        Assign Clearances
+                    </button>
+                </section>
+            <?php endif; ?>
 
-                    <?php foreach ($protocols as $protocol):
-                        $submittedDate  = date(DATE_FORMAT, strtotime($protocol['submitted_at']));
-                        $updatedDate    = date(DATE_FORMAT, strtotime($protocol['last_activity_at']));
-                        $statusDisplay  = $protocol['status_display'];
-                        $badgeClass     = $protocol['badge_class'];
-                        $filterSlug     = $protocol['filter_slug'];
-                        $statusLower    = strtolower($protocol['status']);
-                        $protocolId     = (int) $protocol['protocol_id'];
-                        $paymentStatus  = $protocol['payment_status'] ?? 'unpaid';
-                        $hasIpn         = !empty($protocol['reference_no']);
-                        $hasHardCopyReleased = !empty($protocol['hard_copy_released_at']);
-                        $researcherName = htmlspecialchars(
-                            $protocol['first_name'] . ' ' . $protocol['last_name'],
-                            ENT_QUOTES,
-                            'UTF-8'
-                        );
-                        $title = htmlspecialchars($protocol['research_title'], ENT_QUOTES, 'UTF-8');
+            <!-- ===== Archive column headers ===== -->
+            <div class="archive-columns" id="archiveColumns" aria-hidden="true" hidden>
+                <span class="sort-filter-label">Protocol</span>
+                <span class="sort-filter-label">Archive type</span>
+                <span class="sort-filter-label">Actions</span>
+            </div>
 
-                        if ($filterSlug === 'archived') {
-                            $archiveCategory = $protocol['archive_category'];
-                            ob_start();
-                            include __DIR__ . '/partials/archived-protocol.php';
-                            $archivedRows .= ob_get_clean();
-                            continue;
+            <!-- ===== Protocol list ===== -->
+            <div class="protocols-list" id="protocolsList">
+
+                <?php
+                $iconMap = [
+                    'review'   => '#review-icon',
+                    'history'  => '#history-icon',
+                    'check'    => '#check-icon',
+                    'upload'   => '#upload-icon',
+                    'download' => '#download-icon',
+                    'back'     => '#back-icon',
+                    'reject'   => '#close-icon',
+                    'undo'     => '#undo-icon',
+                    'edit'     => '#edit-icon',
+                ];
+                ?>
+
+                <?php foreach ($protocols as $protocol):
+                    $submittedDate  = date(DATE_FORMAT, strtotime($protocol['submitted_at']));
+                    $updatedDate    = date(DATE_FORMAT, strtotime($protocol['last_activity_at']));
+                    $statusDisplay  = $protocol['status_display'];
+                    $badgeClass     = $protocol['badge_class'];
+                    $filterSlug     = $protocol['filter_slug'];
+                    $statusLower    = strtolower($protocol['status']);
+                    $protocolId     = (int) $protocol['protocol_id'];
+                    $paymentStatus  = $protocol['payment_status'] ?? 'unpaid';
+                    $hasIpn         = !empty($protocol['reference_no']);
+                    $hasHardCopyReleased = !empty($protocol['hard_copy_released_at']);
+                    $researcherName = htmlspecialchars(
+                        $protocol['first_name'] . ' ' . $protocol['last_name'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+                    $title = htmlspecialchars($protocol['research_title'], ENT_QUOTES, 'UTF-8');
+
+                    if ($filterSlug === 'archived') {
+                        $archiveCategory = $protocol['archive_category'];
+                        include __DIR__ . '/partials/archived-protocol.php';
+                        continue;
+                    }
+
+                    $userRole = $user['role'] ?? '';
+                    $actions = [];
+
+                    $userRole = strtolower($user['role'] ?? '');
+                    $actions = [];
+
+                    if ($statusLower === 'under review') {
+                        $actions = $userRole === 'reviewer' ? [
+                            [
+                                'label' => 'Review',
+                                'action' => 'open',
+                                'icon' => 'review',
+                                'primary' => true
+                            ],
+                        ] : [
+                            [
+                                'label' => 'View Protocol',
+                                'action' => 'view',
+                                'icon' => 'review'
+                            ],
+                        ];
+                    } elseif ($userRole === 'reviewer') {
+
+                        switch ($statusLower) {
+
+                            case 'reviewed':
+                                $actions = [
+                                    [
+                                        'label' => 'View Protocol',
+                                        'action' => 'view',
+                                        'icon' => 'review'
+                                    ]
+                                ];
+                                break;
+
+                            case 'approved':
+                                $actions = [
+                                    [
+                                        'label' => 'View Clearance',
+                                        'action' => 'view-clearance',
+                                        'icon' => 'review',
+                                        'primary' => true
+                                    ],
+                                    [
+                                        'label' => 'View Protocol',
+                                        'action' => 'view',
+                                        'icon' => 'review'
+                                    ]
+                                ];
+                                break;
+
+                            default:
+                                $actions = [
+                                    [
+                                        'label' => 'View Protocol',
+                                        'action' => 'view',
+                                        'icon' => 'review'
+                                    ]
+                                ];
                         }
+                    } else {
 
-                        $userRole = $user['role'] ?? '';
-                        $actions = [];
+                        switch ($statusLower) {
 
-                        $userRole = strtolower($user['role'] ?? '');
-                        $actions = [];
-
-                        if ($statusLower === 'under review') {
-                            $actions = $userRole === 'reviewer' ? [
-                                [
-                                    'label' => 'Review',
-                                    'action' => 'open',
-                                    'icon' => 'review',
-                                    'primary' => true
-                                ],
-                            ] : [
-                                [
-                                    'label' => 'View Protocol',
-                                    'action' => 'view',
-                                    'icon' => 'review'
-                                ],
-                            ];
-                        } elseif ($userRole === 'reviewer') {
-
-                            switch ($statusLower) {
-
-                                case 'reviewed':
+                            case 'reviewed':
+                                if ($paymentStatus === 'proof_submitted') {
                                     $actions = [
                                         [
-                                            'label' => 'View Protocol',
-                                            'action' => 'view',
-                                            'icon' => 'review'
-                                        ]
-                                    ];
-                                    break;
-
-                                case 'approved':
-                                    $actions = [
-                                        [
-                                            'label' => 'View Clearance',
-                                            'action' => 'view-clearance',
+                                            'label' => 'Verify Payment',
+                                            'action' => 'review-payment',
                                             'icon' => 'review',
                                             'primary' => true
                                         ],
@@ -436,9 +477,7 @@ foreach ($protocols as $p) {
                                             'icon' => 'review'
                                         ]
                                     ];
-                                    break;
-
-                                default:
+                                } elseif ($paymentStatus !== 'paid') {
                                     $actions = [
                                         [
                                             'label' => 'View Protocol',
@@ -446,112 +485,33 @@ foreach ($protocols as $p) {
                                             'icon' => 'review'
                                         ]
                                     ];
-                            }
-                        } else {
-
-                            switch ($statusLower) {
-
-                                case 'reviewed':
-                                    if ($paymentStatus === 'proof_submitted') {
-                                        $actions = [
-                                            [
-                                                'label' => 'Verify Payment',
-                                                'action' => 'review-payment',
-                                                'icon' => 'review',
-                                                'primary' => true
-                                            ],
-                                            [
-                                                'label' => 'View Protocol',
-                                                'action' => 'view',
-                                                'icon' => 'review'
-                                            ]
-                                        ];
-                                    } elseif ($paymentStatus !== 'paid') {
-                                        $actions = [
-                                            [
-                                                'label' => 'View Protocol',
-                                                'action' => 'view',
-                                                'icon' => 'review'
-                                            ]
-                                        ];
-                                    } elseif (!$hasIpn) {
-                                        $actions = [
-                                            [
-                                                'label' => 'Assign IPN',
-                                                'action' => 'assign-ipn',
-                                                'icon' => 'edit',
-                                                'primary' => true
-                                            ],
-                                            [
-                                                'label' => 'View Protocol',
-                                                'action' => 'view',
-                                                'icon' => 'review'
-                                            ],
-                                            [
-                                                'label' => 'Undo "Mark as Paid"',
-                                                'action' => 'undo-payment',
-                                                'icon' => 'undo',
-                                                'menu' => true
-                                            ]
-                                        ];
-                                    } else {
-                                        $actions = [
-                                            [
-                                                'label' => 'Upload Endorsement Proof',
-                                                'action' => 'endorse-with-proof',
-                                                'icon' => 'upload',
-                                                'primary' => true
-                                            ],
-                                            [
-                                                'label' => 'View Protocol',
-                                                'action' => 'view',
-                                                'icon' => 'review'
-                                            ],
-                                            [
-                                                'label' => 'Edit IPN',
-                                                'action' => 'edit-ipn',
-                                                'icon' => 'edit',
-                                                'menu' => true
-                                            ],
-                                            [
-                                                'label' => 'Undo "Mark as Paid"',
-                                                'action' => 'undo-payment',
-                                                'icon' => 'undo',
-                                                'menu' => true
-                                            ]
-                                        ];
-                                    }
-                                    break;
-
-                                case 'endorsed':
+                                } elseif (!$hasIpn) {
                                     $actions = [
+                                        [
+                                            'label' => 'Assign IPN',
+                                            'action' => 'assign-ipn',
+                                            'icon' => 'edit',
+                                            'primary' => true
+                                        ],
                                         [
                                             'label' => 'View Protocol',
                                             'action' => 'view',
                                             'icon' => 'review'
                                         ],
                                         [
-                                            'label' => 'Undo Endorsed',
-                                            'action' => 'revert-endorsed',
-                                            'icon' => 'undo',
-                                            'menu' => true
-                                        ],
-                                        [
-                                            'label' => 'Mark as returned by DA-RFO-CAR or BAI',
-                                            'action' => 'return-endorsed-for-revision',
+                                            'label' => 'Undo "Mark as Paid"',
+                                            'action' => 'undo-payment',
                                             'icon' => 'undo',
                                             'menu' => true
                                         ]
                                     ];
-                                    break;
-
-                                case 'approved':
+                                } else {
                                     $actions = [
                                         [
-                                            'label' => 'View Clearance',
-                                            'action' => 'view-clearance',
-                                            'icon' => 'review',
-                                            'primary' => $hasHardCopyReleased
+                                            'label' => 'Upload Endorsement Proof',
+                                            'action' => 'endorse-with-proof',
+                                            'icon' => 'upload',
+                                            'primary' => true
                                         ],
                                         [
                                             'label' => 'View Protocol',
@@ -559,207 +519,260 @@ foreach ($protocols as $p) {
                                             'icon' => 'review'
                                         ],
                                         [
-                                            'label' => $hasHardCopyReleased ? 'Undo Pickup' : 'Confirm Pickup',
-                                            'action' => $hasHardCopyReleased ? 'undo-hard-copy' : 'release-hard-copy',
-                                            'icon' => $hasHardCopyReleased ? 'undo' : 'check',
-                                            'primary' => !$hasHardCopyReleased,
-                                            'menu' => $hasHardCopyReleased
-                                        ]
-                                    ];
-                                    if (!$hasHardCopyReleased) {
-                                        $actions[] = [
-                                            'label' => 'Undo Approved',
-                                            'action' => 'revert-approved',
+                                            'label' => 'Edit IPN',
+                                            'action' => 'edit-ipn',
+                                            'icon' => 'edit',
+                                            'menu' => true
+                                        ],
+                                        [
+                                            'label' => 'Undo "Mark as Paid"',
+                                            'action' => 'undo-payment',
                                             'icon' => 'undo',
                                             'menu' => true
-                                        ];
-                                    }
-                                    break;
-
-                                default:
-                                    $actions = [
-                                        [
-                                            'label' => 'View Protocol',
-                                            'action' => 'view',
-                                            'icon' => 'review'
                                         ]
                                     ];
-                            }
-                        }
+                                }
+                                break;
 
-                        if ($userRole === 'staff' && in_array($statusLower, ['endorsed', 'approved'], true) && !empty($protocol['latest_endorsement_proof_version_id'])) {
-                            $actions[] = [
-                                'label' => 'View Endorsement Proof',
-                                'action' => 'view-endorsement-proof',
-                                'icon' => 'review',
-                                'menu' => true
-                            ];
-                        }
+                            case 'endorsed':
+                                $actions = [
+                                    [
+                                        'label' => 'View Protocol',
+                                        'action' => 'view',
+                                        'icon' => 'review'
+                                    ],
+                                    [
+                                        'label' => 'Undo Endorsed',
+                                        'action' => 'revert-endorsed',
+                                        'icon' => 'undo',
+                                        'menu' => true
+                                    ],
+                                    [
+                                        'label' => 'Mark as returned by DA-RFO-CAR or BAI',
+                                        'action' => 'return-endorsed-for-revision',
+                                        'icon' => 'undo',
+                                        'menu' => true
+                                    ]
+                                ];
+                                break;
 
-                        if (ProtocolPermissions::canUndoReviewed($protocol)) {
-                            $actions[] = [
-                                'label' => 'Undo Reviewed',
-                                'action' => 'revert-reviewed',
-                                'icon' => 'undo',
-                                'menu' => true
-                            ];
-                        }
+                            case 'approved':
+                                $actions = [
+                                    [
+                                        'label' => 'View Clearance',
+                                        'action' => 'view-clearance',
+                                        'icon' => 'review',
+                                        'primary' => $hasHardCopyReleased
+                                    ],
+                                    [
+                                        'label' => 'View Protocol',
+                                        'action' => 'view',
+                                        'icon' => 'review'
+                                    ],
+                                    [
+                                        'label' => $hasHardCopyReleased ? 'Undo Pickup' : 'Confirm Pickup',
+                                        'action' => $hasHardCopyReleased ? 'undo-hard-copy' : 'release-hard-copy',
+                                        'icon' => $hasHardCopyReleased ? 'undo' : 'check',
+                                        'primary' => !$hasHardCopyReleased,
+                                        'menu' => $hasHardCopyReleased
+                                    ]
+                                ];
+                                if (!$hasHardCopyReleased) {
+                                    $actions[] = [
+                                        'label' => 'Undo Approved',
+                                        'action' => 'revert-approved',
+                                        'icon' => 'undo',
+                                        'menu' => true
+                                    ];
+                                }
+                                break;
 
-                        $nextStep = null;
-                        $stepCount = count(ProtocolModel::ENDORSEMENT_STEPS);
-                        if ($userRole === 'staff' && $statusLower === 'reviewed') {
-                            $nextStep = ProtocolModel::nextStep($paymentStatus, $hasIpn);
+                            default:
+                                $actions = [
+                                    [
+                                        'label' => 'View Protocol',
+                                        'action' => 'view',
+                                        'icon' => 'review'
+                                    ]
+                                ];
                         }
-                    ?>
-                        <div class="protocol protocol--timeline"
-                            data-protocol-id="<?= $protocolId ?>"
-                            data-filter-slug="<?= $filterSlug ?>"
-                            data-payment="<?= htmlspecialchars($paymentStatus, ENT_QUOTES, 'UTF-8') ?>"
-                            data-researcher="<?= strtolower(htmlspecialchars($protocol['first_name'] . ' ' . $protocol['last_name'], ENT_QUOTES, 'UTF-8')) ?>"
-                            data-submitted="<?= htmlspecialchars(date('c', strtotime($protocol['submitted_at'])), ENT_QUOTES, 'UTF-8') ?>"
-                            data-updated="<?= htmlspecialchars(date('c', strtotime($protocol['last_activity_at'])), ENT_QUOTES, 'UTF-8') ?>"
-                            data-title="<?= htmlspecialchars(strtolower($protocol['research_title']), ENT_QUOTES, 'UTF-8') ?>">
+                    }
 
-                            <div class="protocol-meta">
-                                <p class="research-title">
-                                    <?= $title ?>
+                    if ($userRole === 'staff' && in_array($statusLower, ['endorsed', 'approved'], true) && !empty($protocol['latest_endorsement_proof_version_id'])) {
+                        $actions[] = [
+                            'label' => 'View Endorsement Proof',
+                            'action' => 'view-endorsement-proof',
+                            'icon' => 'review',
+                            'menu' => true
+                        ];
+                    }
+
+                    if (ProtocolPermissions::canUndoReviewed($protocol)) {
+                        $actions[] = [
+                            'label' => 'Undo Reviewed',
+                            'action' => 'revert-reviewed',
+                            'icon' => 'undo',
+                            'menu' => true
+                        ];
+                    }
+
+                    $nextStep = null;
+                    $stepCount = count(ProtocolModel::ENDORSEMENT_STEPS);
+                    if ($userRole === 'staff' && $statusLower === 'reviewed') {
+                        $nextStep = ProtocolModel::nextStep($paymentStatus, $hasIpn);
+                    }
+                ?>
+                    <div class="protocol protocol--timeline"
+                        data-protocol-id="<?= $protocolId ?>"
+                        data-filter-slug="<?= $filterSlug ?>"
+                        data-payment="<?= htmlspecialchars($paymentStatus, ENT_QUOTES, 'UTF-8') ?>"
+                        data-researcher="<?= strtolower(htmlspecialchars($protocol['first_name'] . ' ' . $protocol['last_name'], ENT_QUOTES, 'UTF-8')) ?>"
+                        data-submitted="<?= htmlspecialchars(date('c', strtotime($protocol['submitted_at'])), ENT_QUOTES, 'UTF-8') ?>"
+                        data-updated="<?= htmlspecialchars(date('c', strtotime($protocol['last_activity_at'])), ENT_QUOTES, 'UTF-8') ?>"
+                        data-title="<?= htmlspecialchars(strtolower($protocol['research_title']), ENT_QUOTES, 'UTF-8') ?>">
+
+                        <div class="protocol-meta">
+                            <p class="research-title">
+                                <?= $title ?>
+                                <span class="pending-sync-badge" data-pending-sync="<?= $protocolId ?>" hidden></span>
+                            </p>
+                            <?php if ($statusLower === 'reviewed' || $statusLower === 'approved'): ?>
+                                <div class="protocol-badges">
                                     <?php if ($statusLower === 'reviewed'): ?>
                                         <span class="status-dot payment-badge payment-badge--<?= htmlspecialchars($paymentStatus, ENT_QUOTES, 'UTF-8') ?>" <?= $nextStep ? ' title="Step ' . $nextStep[0] . ' of ' . $stepCount . ': ' . htmlspecialchars($nextStep[1], ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
                                             <?= htmlspecialchars(ProtocolModel::PAYMENT_LABELS[$paymentStatus] ?? 'Unpaid', ENT_QUOTES, 'UTF-8') ?>
                                         </span>
-                                    <?php elseif ($statusLower === 'approved'): ?>
-                                        <span class="status-dot payment-badge payment-badge--<?= $hasHardCopyReleased ? 'paid' : 'proof_submitted' ?>">
-                                            <?= $hasHardCopyReleased ? 'Hard copy picked up' : 'Hard copy for pickup' ?>
+                                    <?php else: ?>
+                                        <span class="status-dot <?= $hasHardCopyReleased ? 'status-dot--success' : 'status-dot--info' ?>">
+                                            <?= $hasHardCopyReleased ? 'Hard copy picked up' : 'Ready for pickup' ?>
                                         </span>
                                     <?php endif; ?>
-                                    <span class="pending-sync-badge" data-pending-sync="<?= $protocolId ?>" hidden></span>
-                                </p>
-                                <div class="protocol-meta-line">
-                                    <?php if ($userRole === 'staff' && $statusLower === 'reviewed'): ?>
-                                        <label class="protocol-select-label" title="Select this protocol">
-                                            <input type="checkbox" class="consent-checkbox protocol-select-checkbox"
-                                                aria-label="Select protocol"
-                                                <?= $protocol['can_endorse'] ? 'data-can-endorse' : '' ?>
-                                                <?= empty($protocol['latest_protocol_version_id']) ? 'disabled' : '' ?>>
-                                        </label>
-                                    <?php endif; ?>
-                                    <?php if (!empty($protocol['school'])): ?><span class="protocol-school"><?= htmlspecialchars($protocol['school'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
-                                    <?php if (($protocol['researcher_status'] ?? 'active') === 'deactivated'): ?>
-                                        <span class="status-dot status-dot--warning">Inactive</span>
-                                    <?php endif; ?>
-                                    <?php
-                                    $detailsId   = $protocolId;
-                                    $researcherLink = '<button type="button" class="researcher-name-link" data-user-id="' . (int) $protocol['user_id'] . '" data-researcher-name="' . $researcherName . '" aria-label="View researcher profile: ' . $researcherName . '" title="View researcher profile">' . $researcherName . '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#info-icon" /></svg></button>';
-                                    $detailItems = [
-                                        ['Round', $protocol['version_display']],
-                                        ['Researcher', $researcherLink, true],
-                                    ];
-                                    $detailItems[] = ['Submitted', $submittedDate];
-                                    $detailItems[] = ['Last updated', $updatedDate];
-                                    if ($userRole === 'staff' && $hasIpn && in_array($statusLower, ['reviewed', 'endorsed'], true)) {
-                                        $detailItems[] = ['IPN', $protocol['reference_no']];
-                                    }
-                                    include dirname(__DIR__) . '/includes/protocol-details.php';
-                                    ?>
                                 </div>
-                            </div>
-
-                            <div class="protocol-progress">
-                                <?php $stageSlug = $protocol['stage_slug'];
-                                include dirname(__DIR__) . '/includes/protocol-stepper.php'; ?>
-                                <?php if ($nextStep): ?>
-                                    <p class="protocol-next-step<?= $nextStep[2] ? ' protocol-next-step--waiting' : '' ?>">
-                                        <span class="step-count">Step <?= $nextStep[0] ?> of <?= $stepCount ?></span>
-                                        <span class="step-label"><?= htmlspecialchars($nextStep[1], ENT_QUOTES, 'UTF-8') ?></span>
-                                    </p>
+                            <?php endif; ?>
+                            <div class="protocol-meta-line">
+                                <?php if ($userRole === 'staff' && $statusLower === 'reviewed'): ?>
+                                    <label class="protocol-select-label" title="Select this protocol">
+                                        <input type="checkbox" class="consent-checkbox protocol-select-checkbox"
+                                            aria-label="Select protocol"
+                                            <?= $protocol['can_endorse'] ? 'data-can-endorse' : '' ?>
+                                            <?= empty($protocol['latest_protocol_version_id']) ? 'disabled' : '' ?>>
+                                    </label>
                                 <?php endif; ?>
+                                <?php if (!empty($protocol['school'])): ?><span class="protocol-school"><?= htmlspecialchars($protocol['school'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
+                                <?php if (($protocol['researcher_status'] ?? 'active') === 'deactivated'): ?>
+                                    <span class="status-dot status-dot--warning">Inactive</span>
+                                <?php endif; ?>
+                                <?php
+                                $detailsId   = $protocolId;
+                                $researcherLink = '<button type="button" class="researcher-name-link" data-user-id="' . (int) $protocol['user_id'] . '" data-researcher-name="' . $researcherName . '" aria-label="View researcher profile: ' . $researcherName . '" title="View researcher profile">' . $researcherName . '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#info-icon" /></svg></button>';
+                                $detailItems = [
+                                    ['Round', $protocol['version_display']],
+                                    ['Researcher', $researcherLink, true],
+                                ];
+                                $detailItems[] = ['Submitted', $submittedDate];
+                                $detailItems[] = ['Last updated', $updatedDate];
+                                if ($userRole === 'staff' && $hasIpn && in_array($statusLower, ['reviewed', 'endorsed'], true)) {
+                                    $detailItems[] = ['IPN', $protocol['reference_no']];
+                                }
+                                if ($statusLower === 'approved') {
+                                    $detailItems[] = ['Hard Copy Status', $hasHardCopyReleased ? 'Picked up on ' . date(DATETIME_FORMAT, strtotime($protocol['hard_copy_released_at'])) . (!empty($protocol['hard_copy_released_by_name']) ? ' by ' . $protocol['hard_copy_released_by_name'] : '') . '.' : 'Waiting for the researcher to pick up the embossed copy.'];
+                                }
+                                include dirname(__DIR__) . '/includes/protocol-details.php';
+                                ?>
                             </div>
+                        </div>
 
-                            <div class="actions">
+                        <div class="protocol-progress">
+                            <?php $stageSlug = $protocol['stage_slug'];
+                            include dirname(__DIR__) . '/includes/protocol-stepper.php'; ?>
+                            <?php if ($nextStep): ?>
+                                <p class="protocol-next-step<?= $nextStep[2] ? ' protocol-next-step--waiting' : '' ?>">
+                                    <span class="step-count">Step <?= $nextStep[0] ?> of <?= $stepCount ?></span>
+                                    <span class="step-label"><?= htmlspecialchars($nextStep[1], ENT_QUOTES, 'UTF-8') ?></span>
+                                </p>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="actions">
+                            <?php foreach ($actions as $action): ?>
+                                <?php if (!empty($action['primary'])): ?>
+                                    <?php if (!empty($action['href'])): ?>
+                                        <a class="button button--primary" href="<?= htmlspecialchars($action['href'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <?php if (!empty($action['icon'])): ?>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                    <use href="<?= $iconMap[$action['icon']] ?>"></use>
+                                                </svg>
+                                            <?php endif; ?>
+                                            <?= htmlspecialchars($action['label']) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <button class="button button--primary" data-action="<?= $action['action'] ?>">
+                                            <?php if (!empty($action['icon'])): ?>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                    <use href="<?= $iconMap[$action['icon']] ?>"></use>
+                                                </svg>
+                                            <?php endif; ?>
+                                            <?= htmlspecialchars($action['label']) ?>
+                                        </button>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+
+                            <div class="actions-secondary">
+                                <?php if ($userRole === 'staff' && $statusLower === 'endorsed'): ?>
+                                    <button type="button" class="action-link clearance-add-btn" data-protocol-id="<?= $protocolId ?>" aria-label="Assign clearance for <?= $title ?>">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <use href="#upload-icon" />
+                                        </svg>
+                                        Assign clearance
+                                    </button>
+                                <?php endif; ?>
                                 <?php foreach ($actions as $action): ?>
-                                    <?php if (!empty($action['primary'])): ?>
-                                        <?php if (!empty($action['href'])): ?>
-                                            <a class="button button--primary" href="<?= htmlspecialchars($action['href'], ENT_QUOTES, 'UTF-8') ?>">
-                                                <?php if (!empty($action['icon'])): ?>
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                                        <use href="<?= $iconMap[$action['icon']] ?>"></use>
-                                                    </svg>
-                                                <?php endif; ?>
-                                                <?= htmlspecialchars($action['label']) ?>
-                                            </a>
+                                    <?php if (empty($action['primary']) && empty($action['menu'])): ?>
+                                        <?php if ($action['action'] === 'view'): ?>
+                                            <button class="action-link protocol-view-btn" data-action="view" title="View Protocol" aria-label="View Protocol">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                    <use href="#eye-icon" />
+                                                </svg>
+                                                View
+                                            </button>
                                         <?php else: ?>
-                                            <button class="button button--primary" data-action="<?= $action['action'] ?>">
-                                                <?php if (!empty($action['icon'])): ?>
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                                        <use href="<?= $iconMap[$action['icon']] ?>"></use>
-                                                    </svg>
-                                                <?php endif; ?>
+                                            <button class="action-link" data-action="<?= $action['action'] ?>">
                                                 <?= htmlspecialchars($action['label']) ?>
                                             </button>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 <?php endforeach; ?>
-
-                                <div class="actions-secondary">
-                                    <?php if ($userRole === 'staff' && $statusLower === 'endorsed'): ?>
-                                        <button type="button" class="action-link clearance-add-btn" data-protocol-id="<?= $protocolId ?>" aria-label="Assign clearance for <?= $title ?>">
-                                            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                                <use href="#upload-icon" />
-                                            </svg>
-                                            Assign clearance
-                                        </button>
-                                    <?php endif; ?>
-                                    <?php foreach ($actions as $action): ?>
-                                        <?php if (empty($action['primary']) && empty($action['menu'])): ?>
-                                            <?php if ($action['action'] === 'view'): ?>
-                                                <button class="action-link protocol-view-btn" data-action="view" title="View Protocol" aria-label="View Protocol">
-                                                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                                        <use href="#eye-icon" />
-                                                    </svg>
-                                                    View
-                                                </button>
-                                            <?php else: ?>
-                                                <button class="action-link" data-action="<?= $action['action'] ?>">
-                                                    <?= htmlspecialchars($action['label']) ?>
-                                                </button>
-                                            <?php endif; ?>
-                                        <?php endif; ?>
-                                    <?php endforeach; ?>
-                                    <?php $menu = ProtocolMenu::forRow($protocol, $actor, array_map(fn($a) => ['action' => $a['action'], 'label' => $a['label'], 'icon' => ltrim($iconMap[$a['icon']], '#')], array_values(array_filter($actions, fn($a) => !empty($a['menu'])))));
-                                    include dirname(__DIR__) . '/includes/protocol-menu.php'; ?>
-                                </div>
+                                <?php $menu = ProtocolMenu::forRow($protocol, $actor, array_map(fn($a) => ['action' => $a['action'], 'label' => $a['label'], 'icon' => ltrim($iconMap[$a['icon']], '#')], array_values(array_filter($actions, fn($a) => !empty($a['menu'])))));
+                                include dirname(__DIR__) . '/includes/protocol-menu.php'; ?>
                             </div>
                         </div>
-                    <?php endforeach; ?>
-
-                    <p class="no-results" id="noResultsMsg">
-                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <use href="#file-x-icon" />
-                        </svg>
-                        <span id="noResultsText">No protocols match your search.</span>
-                    </p>
-                </div><!-- /.protocols-list -->
-
-                <!-- ===== Pagination ===== -->
-                <div class="pagination-bar pagination-bar--pinned pagination-bar--on-page" id="paginationBar">
-                    <span class="pagination-info" id="paginationInfo"></span>
-                    <div class="pagination-buttons" id="paginationButtons"></div>
-                    <div class="rows-per-page-wrap">
-                        <label for="rowsPerPageSelect">Rows per page:</label>
-                        <select id="rowsPerPageSelect">
-                            <option value="10">10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                        </select>
                     </div>
+                <?php endforeach; ?>
+
+                <p class="no-results" id="noResultsMsg">
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <use href="#file-x-icon" />
+                    </svg>
+                    <span id="noResultsText">No protocols match your search.</span>
+                </p>
+            </div><!-- /.protocols-list -->
+
+            <!-- ===== Pagination ===== -->
+            <div class="pagination-bar pagination-bar--pinned pagination-bar--on-page" id="paginationBar">
+                <span class="pagination-info" id="paginationInfo"></span>
+                <div class="pagination-buttons" id="paginationButtons"></div>
+                <div class="rows-per-page-wrap">
+                    <label for="rowsPerPageSelect">Rows per page:</label>
+                    <select id="rowsPerPageSelect">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
                 </div>
+            </div>
 
-                <?php $archiveText = $archiveCategories[$archiveCategoryDefault]['desc'];
-                include dirname(__DIR__) . '/includes/archive-modal.php'; ?>
-
-            <?php endif; ?>
-
-        </div>
+        <?php endif; ?>
 
     </main>
 </div>
@@ -968,12 +981,12 @@ foreach ($protocols as $p) {
     const REVIEWED_DOWNLOADABLE_COUNT = <?= (int) $reviewedDownloadableCount ?>;
     const ENDORSED_COUNT = <?= (int) $endorsedCount ?>;
 </script>
-<script src="<?= asset_js('archive-window.js') ?>"></script>
 <script src="<?= asset_js('inbox-search.js') ?>"></script>
 <script src="<?= asset_js('personnel-home.js') ?>"></script>
 <script src="<?= asset_js('protocol-menu.js') ?>"></script>
 <script src="<?= asset_js('protocol-details.js') ?>"></script>
 <script src="<?= asset_js('protocol-list.js') ?>"></script>
+<script src="<?= asset_js('status-underline.js') ?>"></script>
 <script src="<?= asset_js('personnel-protocol-actions.js') ?>"></script>
 <?php if ($personnelRole === 'staff'): ?>
     <script src="<?= asset_js('personnel-endorsement-modal.js') ?>"></script>
@@ -989,13 +1002,13 @@ $guideSteps = [
     ['Status tabs', $personnelRole === 'staff'
         ? 'Show one stage at a time. The tools for a stage appear on its tab: **Reviewed** has selecting and downloading several protocols at once, and **Endorsed** has the clearances.'
         : 'Show one stage at a time, with the number of protocols in each.', '#statusFilters'],
-    ['Search', "Press the magnifier to find a protocol in the list by its title or the researcher's name. It stays highlighted while a search is active.", '#inboxSearchBtn'],
+    ['Search', "Type in the search box to find a protocol in the list by its title or the researcher's name.", '.inbox-search-wrap'],
     ['Stage guide', 'Press the question mark to read what each stage means any time.', '.legend-info-wrapper'],
 ];
 foreach ($statusMeta as $meta) {
     $guideSteps[] = [$meta['label'], $meta['desc'], '.legend-info-wrapper'];
 }
-$guideSteps[] = [$archivedMeta['label'], $archivedMeta['desc'] . "\n\nPress **Archive** to open the archive window. Protocols in it are kept out of the main list and sorted into categories. **All** shows everything and is where the window opens, or pick a category at the top. Press **View** to open a protocol, or **Restore** to bring it back to the main list. Approved protocols of inactive researchers have no button, because they move back on their own when the researcher reactivates their account.\n\nPress the **X** or click outside the window to close it.", '#archivedLink'];
+$guideSteps[] = [$archivedMeta['label'], $archivedMeta['desc'] . "\n\nPress the **Archive** tab to see them. Protocols in it are kept out of the other tabs and sorted into categories. **All types** shows everything, or pick a type from the filter at the top. Press **View** to open a protocol, or **Restore** to bring it back to the main list. Approved protocols of inactive researchers have no button, because they move back on their own when the researcher reactivates their account.", '.status-card--archived'];
 $guideSteps = array_merge($guideSteps, [
     ['Protocol card', "Each card represents one protocol. It shows the research title, the researcher's school or institution, and a timeline of the stage the protocol is at.", '.protocols-list .protocol:first-visible'],
     ['Details', "Press the **Submission details** button, the circled \"i\" under the protocol title, to see the round, the researcher, and the dates the protocol was submitted and last updated.\n\nPress the researcher's name there to see their contact details or review their training certificate.", '.protocols-list .protocol .protocol-details-trigger:first-visible'],

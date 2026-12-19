@@ -63,12 +63,14 @@ $renderAnnouncement = function (array $post, bool $isSlide) {
                 <?php endif; ?>
                 <span class="office-announcement-foot">
                     <time class="office-announcement-date" datetime="<?= htmlspecialchars($annDateIso, ENT_QUOTES) ?>"><?= htmlspecialchars($annDateDisplay, ENT_QUOTES) ?></time>
-                    <span class="office-announcement-more" aria-hidden="true">
-                        Read more
-                        <svg width="14" height="14" viewBox="0 0 24 24" focusable="false">
-                            <use href="#arrow-right-icon" />
-                        </svg>
-                    </span>
+                    <?php if ($hasTitle || $hasBody): ?>
+                        <span class="office-announcement-more" aria-hidden="true">
+                            Read more
+                            <svg width="14" height="14" viewBox="0 0 24 24" focusable="false">
+                                <use href="#arrow-right-icon" />
+                            </svg>
+                        </span>
+                    <?php endif; ?>
                 </span>
             </span>
         <?php else: ?>
@@ -256,6 +258,7 @@ $renderAnnouncement = function (array $post, bool $isSlide) {
             bodyId: 'officeAnnouncementModalBody',
             closeId: 'officeAnnouncementModalClose'
         });
+        initAnnouncementReadMore();
 
         // ===== Carousel for the latest announcements =====
         const track = document.getElementById('announcementTrack');

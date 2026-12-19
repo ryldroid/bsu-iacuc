@@ -24,6 +24,14 @@
         active.offsetWidth + "px",
       );
       lastWidth = active.offsetWidth;
+
+      // ===== Keep the active tab visible when the row scrolls =====
+      if (bar.scrollWidth > bar.clientWidth) {
+        bar.scrollTo({
+          left: active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2,
+          behavior: animate ? "smooth" : "auto",
+        });
+      }
     }
 
     update(false);

@@ -38,7 +38,7 @@ if ($menuFlags['canDelete']) {
   data-delete-redirect="<?= htmlspecialchars((string) ($menu['deleteRedirect'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
   data-amend-redirect="<?= htmlspecialchars((string) ($menu['amendRedirect'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
   <button type="button" class="<?= $menuIsViewer ? 'tool-btn tool-btn--ghost' : 'action-link' ?> protocol-menu-trigger<?= $menuHasUpdate ? ' has-update' : '' ?>"
-    aria-haspopup="menu" aria-expanded="false"
+    aria-haspopup="menu" aria-expanded="false"<?= $menuIsViewer ? '' : ' title="More actions"' ?>
     aria-label="Actions for <?= $menuTitle ?><?= $menuHasUpdate ? ' (title recently changed)' : '' ?>">
     <svg width="<?= $menuIsViewer ? 16 : 20 ?>" height="<?= $menuIsViewer ? 16 : 20 ?>" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <use href="#more-icon" />

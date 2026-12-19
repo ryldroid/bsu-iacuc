@@ -1282,7 +1282,7 @@
 
 .records-modal-body .alert {
   margin-bottom: 0.8rem;
-  font-size: 0.82em;
+  font-size: var(--modal-text-body);
 }
 
 /* ===== Responsive ===== */

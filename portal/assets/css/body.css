@@ -376,6 +376,57 @@ main:has(> .page-banner) {
     opacity: .85;
 }
 
+/* ===== Shared content column + compact banner (desktop) =====
+   One place for the proportions every banner page uses. Pages add their own
+   top-level blocks to the column list below instead of repeating the rules. */
+@media (min-width: 768px) {
+
+    /* The column only exists on pages that have one of these blocks under main;
+       any other page keeps its full-width content and banner text */
+    main:has(> :is(.notice, .results-bar, .protocols-list, .empty-state, .pagination-bar,
+            .announcement-carousel, .announcements-empty, .announcements-sections,
+            .contact-grid, .notif-page-list, .notif-page-pagination,
+            .dashboard-panel, .tab-strip, .bulk-actions-bar, [id$="TabPanels"])) {
+        --content-width: 64em;
+    }
+
+    main:has(> #recordsTabPanels) {
+        --content-width: 72em;
+    }
+
+    main> :is(.notice, .results-bar, .protocols-list, .archive-columns, .empty-state, .pagination-bar,
+        .announcement-carousel, .announcements-empty, .announcements-sections,
+        .contact-grid, .notif-page-list, .notif-page-pagination,
+        .dashboard-panel, .tab-strip, .bulk-actions-bar, [id$="TabPanels"]) {
+        width: 100%;
+        max-width: var(--content-width);
+        margin-inline: auto;
+    }
+
+    /* Banner text lines up with the column (no column: full width, as before) */
+    .page-banner {
+        padding-inline: calc(var(--banner-bleed) + max(0px, (100% - var(--content-width, 100%)) / 2));
+    }
+
+    .page-banner:not(.banner) {
+        padding-bottom: calc(2rem + 4px);
+    }
+
+    .page-banner:not(.banner) h1 {
+        font-size: 1.75rem;
+    }
+
+    .page-banner:not(.banner) .guide-disc svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .page-banner:not(.banner) .btn-apply {
+        padding: 8px 16px;
+        font-size: .85em;
+    }
+}
+
 /* ===== Page fade: content eases in on load (opacity only, no movement) ===== */
 @keyframes pageIn {
     from {
@@ -435,7 +486,7 @@ h2 {
 h2 {
     font-family: var(--font-body);
     font-weight: 800;
-    font-size: 1.45em;
+    font-size: 1.3em;
     color: var(--heading-fill);
 }
 

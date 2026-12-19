@@ -1,37 +1,37 @@
 <?php
 
 /**
- * One compact row of the personnel Archive. View opens the protocol, Restore brings it back (not offered for inactive researchers).
- *
- * @var array  $protocol         the protocol row (see ProtocolModel::getAll)
+ * @var array  $protocol
  * @var int    $protocolId
- * @var string $title            already escaped
- * @var string $researcherName   already escaped
- * @var string $statusDisplay    the stage it was at
- * @var string $archiveCategory  ccard, discontinued or inactive (see personnel-home.view.php)
+ * @var string $title
+ * @var string $researcherName
+ * @var string $statusDisplay
+ * @var string $archiveCategory  ccard, discontinued or inactive
  */
 
-$stageNote = 'while ' . $statusDisplay;
+$by        = '';
+$detail    = '';
+$comment   = '';
+$typeTitle = '';
 
 switch ($archiveCategory) {
     case 'ccard':
-        $by       = trim((string) ($protocol['deleted_by_name'] ?? ''));
-        $note     = 'Archived' . ($by !== '' ? ' by ' . $by : '') . ' on ' . date(DATE_FORMAT, strtotime($protocol['deleted_at'])) . ' ' . $stageNote . '.';
-        $comment  = (string) ($protocol['deletion_reason'] ?? '');
-        $tagLabel = 'Archived by CCARD';
-        $tagIcon  = 'archive-icon';
+        $by        = trim((string) ($protocol['deleted_by_name'] ?? ''));
+        $detail    = format_short_date_on($protocol['deleted_at']) . ' while ' . $statusDisplay;
+        $comment   = (string) ($protocol['deletion_reason'] ?? '');
+        $typeLabel = 'Archived by CCARD';
+        $typeIcon  = 'archive-icon';
         break;
     case 'discontinued':
-        $note     = 'Discontinued by the researcher on ' . date(DATE_FORMAT, strtotime($protocol['discontinued_at'])) . ' ' . $stageNote . '.';
-        $comment  = (string) ($protocol['discontinued_reason'] ?? '');
-        $tagLabel = 'Discontinued';
-        $tagIcon  = 'file-x-icon';
+        $detail    = format_short_date_on($protocol['discontinued_at']) . ' while ' . $statusDisplay;
+        $comment   = (string) ($protocol['discontinued_reason'] ?? '');
+        $typeLabel = 'Discontinued';
+        $typeIcon  = 'file-x-icon';
         break;
     default:
-        $note     = 'Returns to the main list when the researcher reactivates their account.';
-        $comment  = '';
-        $tagLabel = 'Inactive researcher';
-        $tagIcon  = 'account-icon';
+        $typeTitle = 'Returns to the main list when the researcher reactivates their account.';
+        $typeLabel = 'Inactive researcher';
+        $typeIcon  = 'account-icon';
 }
 
 $canRestore = $archiveCategory !== 'inactive';
@@ -46,12 +46,6 @@ $canRestore = $archiveCategory !== 'inactive';
     data-title="<?= htmlspecialchars(strtolower($protocol['research_title']), ENT_QUOTES, 'UTF-8') ?>">
 
     <div class="protocol-meta">
-        <span class="archive-tag">
-            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <use href="#<?= $tagIcon ?>"></use>
-            </svg>
-            <?= $tagLabel ?>
-        </span>
         <p class="research-title"><?= $title ?></p>
         <p class="protocol-meta-line">
             <?php if (!empty($protocol['school'])): ?><span class="protocol-school"><?= htmlspecialchars($protocol['school'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
@@ -61,12 +55,15 @@ $canRestore = $archiveCategory !== 'inactive';
                 <span class="protocol-school"><?= $researcherName ?></span>
             <?php endif; ?>
         </p>
-        <p class="archive-note">
-            <?= htmlspecialchars($note, ENT_QUOTES, 'UTF-8') ?>
-            <?php if ($comment !== ''): ?>
-                <span class="archive-note-reason"><strong>Reason:</strong> <?= htmlspecialchars($comment, ENT_QUOTES, 'UTF-8') ?></span>
-            <?php endif; ?>
-        </p>
+        <?php if ($comment !== ''): ?>
+            <p class="archive-note archive-note-reason"><span class="archive-reason-label">Reason</span><?= htmlspecialchars($comment, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
+    </div>
+
+    <div class="archive-note archive-status archive-status--column" <?= $typeTitle !== '' ? ' title="' . $typeTitle . '"' : '' ?>>
+        <span class="archive-type"><?= statusIconSvg($typeIcon, 14) ?> <?= $typeLabel ?></span>
+        <?php if ($by !== ''): ?><span>by <?= htmlspecialchars($by, ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
+        <?php if ($detail !== ''): ?><span><?= htmlspecialchars($detail, ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
     </div>
 
     <div class="actions">

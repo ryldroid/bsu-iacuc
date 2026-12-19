@@ -28,7 +28,8 @@ const PROTOCOL_MENU_ACTIONS = {
     openAmendmentModal(id, title, {
       redirectUrl: menu.dataset.amendRedirect || null,
     }),
-  discontinue: (id, title) => openDeleteModal(id, title, { mode: "discontinue" }),
+  discontinue: (id, title) =>
+    openDeleteModal(id, title, { mode: "discontinue" }),
   delete: (id, title, item, menu) =>
     openDeleteModal(id, title, {
       mode: "delete",
@@ -66,8 +67,9 @@ function positionProtocolMenu(trigger, panel, alignStart = false) {
     top = flipTop;
   }
 
-  panel.style.left = left + "px";
-  panel.style.top = top + "px";
+  const zoom = parseFloat(getComputedStyle(panel).zoom) || 1;
+  panel.style.left = left / zoom + "px";
+  panel.style.top = top / zoom + "px";
 }
 
 function openProtocolMenu(menu, focusFirst) {
