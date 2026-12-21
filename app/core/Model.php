@@ -15,6 +15,7 @@ class Model
             $conn = new mysqli(DBSERVER, DBUSER, DBPASS);
 
             if ($conn->connect_error) {
+                error_log('DB connect failed (' . $conn->connect_errno . '): ' . $conn->connect_error . ' | host=' . DBSERVER . ' user=' . DBUSER . ' db=' . DBNAME);
                 $this->fatalError('Could not connect to the database. Please try again later.');
             }
 
@@ -26,6 +27,7 @@ class Model
             if (! $conn->query("CREATE DATABASE IF NOT EXISTS `" . DBNAME . "`
                             DEFAULT CHARACTER SET utf8mb4
                             COLLATE utf8mb4_general_ci")) {
+                error_log('DB init failed: ' . $conn->error);
                 $this->fatalError('Could not initialise the database. Please try again later.');
             }
 
