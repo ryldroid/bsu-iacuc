@@ -137,6 +137,8 @@ class Model
     private function fatalError(string $message): void
     {
         error_log("Database Fatal Error: " . $message);
-        ErrorPage::render(500, 'Something Went Wrong', [$message]);
+        ErrorPage::render(500, 'Something Went Wrong', [$message], [
+            ['label' => 'Try Again', 'href' => 'javascript:location.reload()'],
+        ]);
     }
 }

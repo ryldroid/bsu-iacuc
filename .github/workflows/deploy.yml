@@ -1,4 +1,4 @@
-name: Deploy to InfinityFree
+name: Deploy
 
 on:
   push:
@@ -8,6 +8,17 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # one host failing won't cancel the other
+      matrix:
+        include:
+          - host: InfinityFree
+            prefix: FTP
+            dir: /htdocs/
+          - host: GoogieHost
+            prefix: GOOGIE_FTP
+            dir: /domains/yourname.googiehost.com/public_html/
+    name: ${{ matrix.host }}
 
     steps:
       - name: Checkout repository
@@ -16,11 +27,11 @@ jobs:
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
+          server: ${{ secrets[format('{0}_SERVER', matrix.prefix)] }}
+          username: ${{ secrets[format('{0}_USERNAME', matrix.prefix)] }}
+          password: ${{ secrets[format('{0}_PASSWORD', matrix.prefix)] }}
           local-dir: ./
-          server-dir: /htdocs/
+          server-dir: ${{ matrix.dir }}
           exclude: |
             **/.git*
             **/.git*/**
