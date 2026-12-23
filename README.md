@@ -13,13 +13,13 @@ A web portal for managing BSU-IACUC services. Built with PHP (MVC) and MySQL.
 2. Start Apache and MySQL from the XAMPP Control Panel.
 3. In the project folder, rename `.env.example` to `.env`. The `LOCAL_` settings are already configured for XAMPP.
 4. Open `http://localhost/bsu-iacuc/portal/personnel/login` in your browser. The database and its tables will be automatically created.
-5. Log in using the default staff account:
+5. Log in using the default staff account credentials (as set in `.env`):
    - Username: `ccard_staff_7k2q`
    - Password: `uV$6lNmBB3zib4t0`
 
-## After the first login
+## How to Create Own Staff Account
 
-The default staff account is intended for initial setup only. Create your own staff account before using the portal.
+The default staff account is intended for initial setup only. You may create your own staff account for security purposes.
 
 1. Using the sidebar, navigate to `Administration` > `Accounts` and click on `Generate invite link`.
 2. Open the generated link in a new tab and register for a staff account.
@@ -28,7 +28,7 @@ The default staff account is intended for initial setup only. Create your own st
 5. Log in using your new account and verify your email address or press `Remind me later`.
 6. Navigate to `Administration` > `Accounts` and deactivate the default staff account.
 
-Staff can also create registration links for reviewers. Researchers can register on their own.
+Staff can also create registration links for reviewers.
 
 ## Troubleshooting
 
