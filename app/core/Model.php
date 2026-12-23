@@ -24,14 +24,16 @@ class Model
 
             $conn->query("SET time_zone = '+08:00'");
 
-            if (! $conn->query("CREATE DATABASE IF NOT EXISTS `" . DBNAME . "`
+            if (! $conn->select_db(DBNAME)) {
+                $created = $conn->query("CREATE DATABASE IF NOT EXISTS `" . DBNAME . "`
                             DEFAULT CHARACTER SET utf8mb4
-                            COLLATE utf8mb4_general_ci")) {
-                error_log('DB init failed: ' . $conn->error);
-                $this->fatalError('Could not initialise the database. Please try again later.');
-            }
+                            COLLATE utf8mb4_general_ci");
 
-            $conn->select_db(DBNAME);
+                if (! $created || ! $conn->select_db(DBNAME)) {
+                    error_log('DB init failed: ' . $conn->error);
+                    $this->fatalError('Could not initialise the database. Please try again later.');
+                }
+            }
 
             self::$sharedConnection = $conn;
         }
@@ -135,9 +137,6 @@ class Model
     private function fatalError(string $message): void
     {
         error_log("Database Fatal Error: " . $message);
-        $_SESSION['flash_error'] = $message;
-        ErrorPage::render(500, 'Something Went Wrong', [
-            'We encountered a system error while processing your request.',
-        ]);
+        ErrorPage::render(500, 'Something Went Wrong', [$message]);
     }
 }

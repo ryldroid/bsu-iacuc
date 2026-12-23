@@ -7,6 +7,18 @@ error_reporting(E_ALL);
 
 date_default_timezone_set('Asia/Manila');
 
+// ===== PRODUCTION ERROR LOG =====
+if (($_SERVER['SERVER_NAME'] ?? '') !== 'localhost') {
+    $storageDir = dirname(__DIR__, 2) . '/storage';
+    if (!is_dir($storageDir)) {
+        @mkdir($storageDir, 0775, true);
+    }
+    if (!is_file($storageDir . '/.htaccess')) {
+        @file_put_contents($storageDir . '/.htaccess', "Require all denied\n");
+    }
+    ini_set('error_log', $storageDir . '/php_errors.log');
+}
+
 // ===== SESSION SETUP =====
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (int)($_SERVER['SERVER_PORT'] ?? 80) === 443;
@@ -34,7 +46,7 @@ $isBackgroundPoll = in_array(trim($_GET['url'] ?? '', '/'), [
     'user/verification_status',
 ], true);
 
-define('EMAIL_VERIFY_SNOOZE', 3600); // "Remind me later" on the verify email modal: seconds before it asks again
+define('EMAIL_VERIFY_SNOOZE', 3600);
 
 if (isset($_SESSION['last_activity'])) {
     $idle = time() - $_SESSION['last_activity'];
