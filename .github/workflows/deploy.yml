@@ -9,7 +9,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false # one host failing won't cancel the other
+      fail-fast: false
       matrix:
         include:
           - host: InfinityFree
