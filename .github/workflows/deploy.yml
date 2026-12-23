@@ -17,7 +17,7 @@ jobs:
             dir: /htdocs/
           - host: GoogieHost
             prefix: GOOGIE_FTP
-            dir: /domains/yourname.googiehost.com/public_html/
+            dir: /domains/bsu-iacuc.cu.ma/public_html/
     name: ${{ matrix.host }}
 
     steps:
