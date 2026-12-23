@@ -15,6 +15,7 @@ jobs:
           - host: InfinityFree
             prefix: FTP
             dir: /htdocs/
+            skip: portal/android-chrome-512x512.png
           - host: GoogieHost
             prefix: GOOGIE_FTP
             dir: ./
@@ -43,3 +44,4 @@ jobs:
             storage/uploads/records/**
             storage/uploads/clearance_pool/**
             portal/assets/uploads/**
+            ${{ matrix.skip }}
